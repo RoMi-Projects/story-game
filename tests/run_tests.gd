@@ -34,6 +34,7 @@ func _initialize() -> void:
 	_test_mouse_respawn_is_remembered_across_areas()
 	_test_garden_holds_a_mouse()
 	_test_garden_holds_a_cat()
+	_test_bedroom_holds_desis_chair()
 	_test_world_uses_tilemap_walls()
 	_test_world_tileset_has_physics()
 	_test_doors_are_walkable_wall_openings()
@@ -54,6 +55,7 @@ func _initialize() -> void:
 	_test_theme_gives_popups_a_background()
 	_test_theme_highlights_the_focused_button()
 	await _test_item_popup_reads_clearly()
+	await _test_item_popup_fits_text_without_scrolling()
 	_report()
 	quit(1 if _failed > 0 else 0)
 
@@ -104,7 +106,9 @@ func _test_quest_ignores_out_of_order_steps() -> void:
 
 
 func _test_world_holds_exactly_enough_pieces() -> void:
-	var placed := _count_pieces("res://scenes/world/house.tscn") + _count_pieces("res://scenes/world/garden.tscn")
+	var placed := _count_pieces("res://scenes/world/house.tscn") \
+		+ _count_pieces("res://scenes/world/garden.tscn") \
+		+ _count_pieces("res://scenes/world/bedroom.tscn")
 	var quest = load("res://scripts/autoload/quest_manager.gd").new()
 	_check("the world holds exactly TRASH_TOTAL pieces to find", placed == quest.TRASH_TOTAL)
 	quest.free()
@@ -259,10 +263,17 @@ func _test_garden_holds_a_cat() -> void:
 	_check("the garden contains Baby the cat", garden.contains("scenes/actors/cat.tscn"))
 
 
+func _test_bedroom_holds_desis_chair() -> void:
+	var bedroom := FileAccess.get_file_as_string("res://scenes/world/bedroom.tscn")
+	_check("the bedroom contains Desi's clothes chair as a trash piece",
+		bedroom.contains("scenes/quest/clothes_chair.tscn") and bedroom.contains("piece_id = \"bedroom_4\""))
+
+
 # --- grid world ----------------------------------------------------------------
 
 func _test_world_uses_tilemap_walls() -> void:
-	for path in ["res://scenes/world/house.tscn", "res://scenes/world/garden.tscn"]:
+	for path in ["res://scenes/world/house.tscn", "res://scenes/world/garden.tscn",
+			"res://scenes/world/bedroom.tscn"]:
 		var text := FileAccess.get_file_as_string(path)
 		_check(path + " builds walls from a TileMapLayer", text.contains("type=\"TileMapLayer\""))
 		_check(path + " dropped the hardcoded wall rectangles",
@@ -278,26 +289,34 @@ func _test_world_tileset_has_physics() -> void:
 
 const DOOR_LEFT := Vector2i(7, 0)
 const DOOR_RIGHT := Vector2i(8, 0)
+const DOOR_SMALL := Vector2i(9, 0)
 
 
 func _test_doors_are_walkable_wall_openings() -> void:
 	var tileset: TileSet = load("res://assets/world_tileset.tres")
 	var source := tileset.get_source(0) as TileSetAtlasSource
-	var opening := source.get_tile_data(DOOR_LEFT, 0)
-	_check("door tiles exist in the atlas", source.has_tile(DOOR_LEFT) and source.has_tile(DOOR_RIGHT))
+	_check("door tiles exist in the atlas", source.has_tile(DOOR_LEFT)
+		and source.has_tile(DOOR_RIGHT) and source.has_tile(DOOR_SMALL))
 	_check("door tiles are walkable openings (no collision)",
-		opening.get_collision_polygons_count(0) == 0)
+		source.get_tile_data(DOOR_LEFT, 0).get_collision_polygons_count(0) == 0
+		and source.get_tile_data(DOOR_SMALL, 0).get_collision_polygons_count(0) == 0)
 	var house := _walls_of("res://scenes/world/house.tscn")
 	var garden := _walls_of("res://scenes/world/garden.tscn")
+	var bedroom := _walls_of("res://scenes/world/bedroom.tscn")
 	_check("the house bottom wall holds the garden doorway",
 		house.get_cell_atlas_coords(Vector2i(2, 10)) == DOOR_LEFT
 		and house.get_cell_atlas_coords(Vector2i(3, 10)) == DOOR_RIGHT)
+	_check("the house left wall holds the small bedroom doorway",
+		house.get_cell_atlas_coords(Vector2i(0, 9)) == DOOR_SMALL)
 	_check("the garden north edge is the house wall with its doorway",
 		garden.get_cell_atlas_coords(Vector2i(0, 0)) == Vector2i.ZERO
 		and garden.get_cell_atlas_coords(Vector2i(9, 0)) == DOOR_LEFT
 		and garden.get_cell_atlas_coords(Vector2i(10, 0)) == DOOR_RIGHT)
+	_check("the bedroom right wall holds the doorway back to the house",
+		bedroom.get_cell_atlas_coords(Vector2i(19, 9)) == DOOR_SMALL)
 	house.free()
 	garden.free()
+	bedroom.free()
 
 
 func _walls_of(scene_path: String) -> TileMapLayer:
@@ -436,8 +455,7 @@ func _test_item_popup_reads_clearly() -> void:
 	var popup = load("res://scenes/ui/item_popup.tscn").instantiate()
 	get_root().add_child(popup)
 	await process_frame
-	var scroll := popup.get_node("Panel/DescriptionScroll") as ScrollContainer
-	var label := scroll.get_node("DescriptionLabel") as Label
+	var label := popup.get_node("Panel/DescriptionLabel") as Label
 	popup.show_item("Kitchen Counter",
 		"Where culinary dreams meet last night's unwashed dishes.",
 		load("res://assets/kitchen_counter.png"))
@@ -445,5 +463,34 @@ func _test_item_popup_reads_clearly() -> void:
 		await process_frame
 	_check("the description uses the main font, not a tiny one",
 		label.get_theme_font("font").get_font_name() == "font")
-	_check("a normal description fits the box without scrolling", label.size.y <= scroll.size.y)
+	_check("a normal description keeps the native font size",
+		label.get_theme_font_size("font_size") == 7)
+	_check("the popup dropped its scroll container",
+		popup.get_node_or_null("Panel/DescriptionScroll") == null)
 	popup.free()
+
+
+func _test_item_popup_fits_text_without_scrolling() -> void:
+	var popup = load("res://scenes/ui/item_popup.tscn").instantiate()
+	get_root().add_child(popup)
+	await process_frame
+	var label := popup.get_node("Panel/DescriptionLabel") as Label
+	popup.show_item("Chair", "This chair has seen more laundry than the washing machine " +
+		"and it keeps every sweater warm for weeks on end no matter the season.", null)
+	var shrunk: int = label.get_theme_font_size("font_size")
+	_check("a long description shrinks the font to fit the box",
+		shrunk < 7 and shrunk >= TextFit.MIN_FONT_SIZE and _text_height(label, shrunk) <= label.size.y)
+	var essay := ""
+	for _sentence in 40:
+		essay += "endless rambling words about furniture "
+	popup.show_item("Chair", essay, null)
+	var capped: int = label.get_theme_font_size("font_size")
+	_check("the font never shrinks below the readable minimum", capped == TextFit.MIN_FONT_SIZE)
+	_check("past the limit the text is cut short with an ellipsis",
+		label.text.ends_with(TextFit.ELLIPSIS) and _text_height(label, capped) <= label.size.y)
+	popup.free()
+
+
+func _text_height(label: Label, font_size: int) -> float:
+	return label.get_theme_font("font").get_multiline_string_size(
+		label.text, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, font_size).y

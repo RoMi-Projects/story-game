@@ -5,7 +5,7 @@ extends CanvasLayer
 @onready var _panel: Panel = $Panel
 @onready var _image: TextureRect = $Panel/Image
 @onready var _name_label: Label = $Panel/NameLabel
-@onready var _description_label: Label = $Panel/DescriptionScroll/DescriptionLabel
+@onready var _description_label: Label = $Panel/DescriptionLabel
 
 
 func _ready() -> void:
@@ -16,7 +16,7 @@ func _ready() -> void:
 func show_item(item_name: String, description: String, texture: Texture2D) -> void:
 	_image.texture = texture
 	_name_label.text = item_name
-	_description_label.text = description
+	TextFit.fit(_description_label, description)
 	_panel.visible = true
 
 

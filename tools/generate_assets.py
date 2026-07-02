@@ -61,6 +61,10 @@ PALETTE = {
     "wood_dark": (114, 78, 46, 255),
     "wood_light": (180, 134, 86, 255),
     "doorway": (30, 24, 22, 255),
+    "pillow": (236, 236, 242, 255),
+    "sheet": (214, 216, 224, 255),
+    "blanket": (92, 116, 178, 255),
+    "blanket_dark": (70, 92, 148, 255),
     "counter_top": (208, 208, 216, 255),
     "counter_top_dark": (168, 168, 180, 255),
     "metal": (176, 182, 192, 255),
@@ -227,10 +231,25 @@ def draw_wall_door_tiles():
     return left, right
 
 
+def draw_wall_door_small_tile():
+    # A narrow one-tile doorway baked into the wall band: the bedroom door.
+    image = draw_wall_tile()
+    pixels = image.load()
+    fill_rect(pixels, 1, 0, 14, 2, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 1, 13, 1, PALETTE["wood_light"])
+    fill_rect(pixels, 0, 0, 1, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 14, 0, 15, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 3, 13, 15, PALETTE["doorway"])
+    fill_rect(pixels, 2, 3, 4, 15, PALETTE["wood"])
+    fill_rect(pixels, 4, 8, 4, 10, PALETTE["gold"])
+    return image
+
+
 def draw_tileset_atlas():
     # One 16px-tiled atlas the world TileSet sources from. Tile order (atlas x):
     # 0 wall, 1 wall_window, 2 wall_portrait, 3 fence, 4 floor, 5 grass, 6 path,
-    # 7 wall_door_left, 8 wall_door_right (the walkable doorway opening).
+    # 7 wall_door_left, 8 wall_door_right (the walkable doorway opening),
+    # 9 wall_door_small (the narrow one-tile bedroom doorway).
     door_left, door_right = draw_wall_door_tiles()
     tiles = [
         draw_wall_tile(),
@@ -242,6 +261,7 @@ def draw_tileset_atlas():
         draw_garden_path(),
         door_left,
         door_right,
+        draw_wall_door_small_tile(),
     ]
     atlas = new_image(TILE_SIZE * len(tiles), TILE_SIZE)
     for index, tile in enumerate(tiles):
@@ -674,6 +694,79 @@ def draw_coffee_table():
     fill_rect(pixels, 0, 2, 23, 2, PALETTE["wood"])
     fill_rect(pixels, 0, 5, 23, 5, PALETTE["wood_dark"])
     fill_rect(pixels, 9, 0, 11, 1, PALETTE["rug"])
+    return image
+
+
+def draw_bed():
+    # King size: three tiles wide, a pillow for each side of the bed.
+    image = new_image(48, 48)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 47, 9, PALETTE["wood"])
+    fill_rect(pixels, 0, 0, 47, 1, PALETTE["wood_light"])
+    fill_rect(pixels, 0, 9, 47, 9, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 10, 45, 45, PALETTE["sheet"])
+    fill_rect(pixels, 5, 11, 22, 17, PALETTE["pillow"])
+    fill_rect(pixels, 25, 11, 42, 17, PALETTE["pillow"])
+    fill_rect(pixels, 5, 17, 22, 17, PALETTE["counter_top_dark"])
+    fill_rect(pixels, 25, 17, 42, 17, PALETTE["counter_top_dark"])
+    fill_rect(pixels, 2, 20, 45, 45, PALETTE["blanket"])
+    fill_rect(pixels, 2, 20, 45, 21, PALETTE["blanket_dark"])
+    fill_rect(pixels, 2, 32, 45, 33, PALETTE["blanket_dark"])
+    fill_rect(pixels, 0, 44, 47, 47, PALETTE["wood_dark"])
+    fill_rect(pixels, 0, 44, 47, 44, PALETTE["wood"])
+    return image
+
+
+def draw_chair():
+    image = new_image(16, 16)
+    pixels = image.load()
+    fill_rect(pixels, 2, 0, 13, 6, PALETTE["wood"])
+    fill_rect(pixels, 2, 0, 13, 0, PALETTE["wood_light"])
+    fill_rect(pixels, 4, 1, 11, 5, PALETTE["wood_dark"])
+    fill_rect(pixels, 1, 7, 14, 10, PALETTE["wood_light"])
+    fill_rect(pixels, 1, 10, 14, 10, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 11, 3, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 12, 11, 13, 15, PALETTE["wood_dark"])
+    return image
+
+
+def draw_chair_clothes():
+    # Desi's chair wearing her laundry pile.
+    image = draw_chair()
+    pixels = image.load()
+    fill_rect(pixels, 2, 3, 13, 9, PALETTE["angry_red"])
+    fill_rect(pixels, 3, 4, 12, 5, PALETTE["blush"])
+    fill_rect(pixels, 4, 6, 13, 8, PALETTE["blanket"])
+    fill_rect(pixels, 2, 8, 9, 9, PALETTE["sheet"])
+    fill_rect(pixels, 10, 9, 14, 10, PALETTE["blanket_dark"])
+    return image
+
+
+def draw_wardrobe():
+    image = new_image(32, 32)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 31, 29, PALETTE["wood"])
+    fill_rect(pixels, 0, 0, 31, 1, PALETTE["wood_light"])
+    _draw_rectangle_outline(pixels, 0, 0, 31, 29, PALETTE["wood_dark"])
+    _draw_cabinet_door(pixels, 2, 3, 14, 27)
+    _draw_cabinet_door(pixels, 17, 3, 29, 27)
+    fill_rect(pixels, 13, 12, 13, 17, PALETTE["gold"])
+    fill_rect(pixels, 18, 12, 18, 17, PALETTE["gold"])
+    fill_rect(pixels, 2, 30, 5, 31, PALETTE["wood_dark"])
+    fill_rect(pixels, 26, 30, 29, 31, PALETTE["wood_dark"])
+    return image
+
+
+def draw_nightstand():
+    image = new_image(16, 16)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 15, 3, PALETTE["wood_light"])
+    fill_rect(pixels, 0, 3, 15, 3, PALETTE["wood_dark"])
+    fill_rect(pixels, 1, 4, 14, 13, PALETTE["wood"])
+    _draw_rectangle_outline(pixels, 3, 5, 12, 10, PALETTE["wood_dark"])
+    fill_rect(pixels, 7, 7, 8, 8, PALETTE["gold"])
+    fill_rect(pixels, 1, 14, 3, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 12, 14, 14, 15, PALETTE["wood_dark"])
     return image
 
 
@@ -1348,6 +1441,10 @@ def main():
     save(draw_sofa(), "sofa.png", directory)
     save(draw_rug(), "rug.png", directory)
     save(draw_coffee_table(), "coffee_table.png", directory)
+    save(draw_bed(), "bed.png", directory)
+    save(draw_wardrobe(), "wardrobe.png", directory)
+    save(draw_nightstand(), "nightstand.png", directory)
+    save(draw_chair_clothes(), "chair_clothes.png", directory)
     save(draw_window(), "window.png", directory)
     save(draw_wall_portrait(), "wall_portrait.png", directory)
     save(draw_icon(), "icon.png", directory)

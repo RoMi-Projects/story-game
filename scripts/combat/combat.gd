@@ -66,7 +66,7 @@ func _run() -> void:
 
 func _mouse_turn() -> void:
 	if CombatRules.mouse_charges(_rng):
-		await _announce("The mouse charges — you flee all the way home!")
+		await _announce("The mouse charges - you flee all the way home!")
 		GameState.suppress_mouse()
 		_retreat_to_house("mouse")
 	else:

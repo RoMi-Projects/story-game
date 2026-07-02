@@ -87,6 +87,9 @@ until you press **Interact** again (a blinking `>` marks the wait).
 - Walk through the **doorway** in the house's bottom wall (bottom-left) to reach
   the garden. The garden's north edge is the house's outside wall with the same
   doorway — walk up through it to get back inside.
+- A **smaller doorway** at the bottom of the house's left wall leads to the
+  **bedroom** (king size bed flanked by nightstands, a wardrobe, and Desi's
+  forever-messy clothes chair — plus more trash to find).
 - Press **B** for **Build mode** — a developer overlay that draws the world's
   16×16 tile grid with column/row indices (for reading a cell's coordinates when
   hand-placing furniture) plus a **legend of every key command**. Press **B**
@@ -98,13 +101,15 @@ until you press **Interact** again (a blinking `>` marks the wait).
    filthy and the quest is auto-accepted (see it in the Quest log, **J / Q**).
 2. The **trash can** now shows a **`!`**. Interact with it to grab an **empty
    bag** — Roberto's sprite changes to carry it, the bag appears in your
-   inventory marked with a ⭐ (quest item), and a **`X / 8` counter** appears at
+   inventory marked with a ⭐ (quest item), and a **`X / 12` counter** appears at
    the top of the screen.
-3. **Hunt down 8 pieces of trash** scattered across the house (5) and the garden
-   (3). They are **not** marked — you have to spot them. Walk up to one and press
-   Interact to bag it; it vanishes and the counter ticks up. Collected pieces
-   stay gone even after walking between the house and the garden.
-4. With all **8/8** bagged, the garden **trash container** shows a **`!`**.
+3. **Hunt down 12 pieces of trash** scattered across the house (5), the garden
+   (3), and the bedroom (4 — one of them is the clothes pile on **Desi's
+   chair**, which stays exactly as messy as ever). They are **not** marked — you
+   have to spot them. Walk up to one and press Interact to bag it; it vanishes
+   and the counter ticks up. Collected pieces stay gone even after walking
+   between the rooms.
+4. With all **12/12** bagged, the garden **trash container** shows a **`!`**.
    Interact to throw the full bag — the sprite returns to normal and the Trash
    Bag leaves your inventory.
 5. Return to the house: Desi now shows a **`✓`**. Talk to her for a thank-you

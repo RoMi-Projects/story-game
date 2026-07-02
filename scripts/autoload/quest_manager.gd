@@ -12,7 +12,7 @@ enum State { NOT_STARTED, ACCEPTED, COLLECTING, DELIVERED, COMPLETED }
 
 const TITLE := "Take Out the Trash"
 const TRASH_ITEM := "Trash Bag"
-const TRASH_TOTAL := 8
+const TRASH_TOTAL := 12
 
 var state: State = State.NOT_STARTED
 
