@@ -67,10 +67,15 @@ styleboxes itself — otherwise popups lose their background.
 **World construction (16px grid).** Walls/fences are a **`TileMapLayer`** named
 `Walls` in each world scene, driven by `assets/world_tileset.tres` (atlas
 `tileset_atlas.png`, tiles: wall / wall_window / wall_portrait / fence / floor /
-grass / path). Collision comes from the TileSet's physics layer — there are **no
-hardcoded wall rectangles**. A wall-mounted object *is* a wall tile: the window
-and portrait are the `wall_window`/`wall_portrait` tiles (rule: a wall object
-re-skins its wall cell). Floor/grass/path stay as repeating background sprites (no
+grass / path / wall_door_left / wall_door_right). Collision comes from the
+TileSet's physics layer — there are **no hardcoded wall rectangles**. A
+wall-mounted object *is* a wall tile: the window and portrait are the
+`wall_window`/`wall_portrait` tiles (rule: a wall object re-skins its wall cell).
+Doors follow the same rule: each exit is a **2-tile doorway baked into the wall**
+(`wall_door_*`, no physics = a walkable opening) with a spriteless `Door` Area2D
+trigger sitting in the gap. The house's bottom wall and the garden's north edge
+(the house's outside wall) share the doorway, and each `Door.target_spawn` places
+the player just inside the *other* side's opening, so the geography stays coherent. Floor/grass/path stay as repeating background sprites (no
 physics). The TileMap is committed and **editor-paintable**; the cell bytes
 (`tile_map_data`) are generated (see `tools/` + the byte layout), not hand-typed.
 - `WorldGrid` (`scripts/world/world_grid.gd`, one per scene, group `world_grid`) —
@@ -114,9 +119,13 @@ physics). The TileMap is committed and **editor-paintable**; the cell bytes
   any other object** (it releases the cell when bagged).
 
 **Combat.** Both encounters share `CombatScene` (`scripts/combat/combat_scene.gd`,
-`extends Control`), which owns the dice seed, the `_announce()` message beat, the
-menu lock, `_lose_bag()`, and the routes home (`_return_to_garden()` /
-`_retreat_to_house(enemy)`). Each fight is **one player action**, then — if
+`extends Control`), which owns the dice seed, the keyboard-driven menu (arrows move
+button focus — grabbed on ready — and the `interact` action presses; Space/Enter
+work natively via `ui_accept`, E is routed in `_unhandled_input`), the
+press-to-advance narration (`_announce()` shows a blinking `>` and awaits the
+`interact` press; there is no timer), the menu lock, `_lose_bag()`, and the routes
+home (`_return_to_garden()` / `_retreat_to_house(enemy)`). The button focus
+highlight is the `Button/styles/focus` stylebox in `assets/ui_theme.tres`. Each fight is **one player action**, then — if
 unresolved — **one enemy turn**, then it ends; there is no multi-round loop. The
 odds live in `scripts/combat/combat_rules.gd` as pure static functions taking a
 `RandomNumberGenerator`, so they're unit-tested without a scene.

@@ -60,6 +60,7 @@ PALETTE = {
     "wood": (150, 104, 62, 255),
     "wood_dark": (114, 78, 46, 255),
     "wood_light": (180, 134, 86, 255),
+    "doorway": (30, 24, 22, 255),
     "counter_top": (208, 208, 216, 255),
     "counter_top_dark": (168, 168, 180, 255),
     "metal": (176, 182, 192, 255),
@@ -205,9 +206,32 @@ def draw_wall_portrait_tile():
     return image
 
 
+def draw_wall_door_tiles():
+    # A two-tile-wide doorway baked into the wall band: wooden frame and leaves
+    # swung open around a dark opening the player walks through.
+    doorway = new_image(TILE_SIZE * 2, TILE_SIZE)
+    doorway.paste(draw_wall_tile(), (0, 0))
+    doorway.paste(draw_wall_tile(), (TILE_SIZE, 0))
+    pixels = doorway.load()
+    fill_rect(pixels, 1, 0, 30, 2, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 1, 29, 1, PALETTE["wood_light"])
+    fill_rect(pixels, 0, 0, 2, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 29, 0, 31, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 3, 3, 28, 15, PALETTE["doorway"])
+    fill_rect(pixels, 3, 3, 6, 15, PALETTE["wood"])
+    fill_rect(pixels, 25, 3, 28, 15, PALETTE["wood"])
+    fill_rect(pixels, 6, 8, 6, 10, PALETTE["gold"])
+    fill_rect(pixels, 25, 8, 25, 10, PALETTE["gold"])
+    left = doorway.crop((0, 0, TILE_SIZE, TILE_SIZE))
+    right = doorway.crop((TILE_SIZE, 0, TILE_SIZE * 2, TILE_SIZE))
+    return left, right
+
+
 def draw_tileset_atlas():
     # One 16px-tiled atlas the world TileSet sources from. Tile order (atlas x):
-    # 0 wall, 1 wall_window, 2 wall_portrait, 3 fence, 4 floor, 5 grass, 6 path.
+    # 0 wall, 1 wall_window, 2 wall_portrait, 3 fence, 4 floor, 5 grass, 6 path,
+    # 7 wall_door_left, 8 wall_door_right (the walkable doorway opening).
+    door_left, door_right = draw_wall_door_tiles()
     tiles = [
         draw_wall_tile(),
         draw_wall_window_tile(),
@@ -216,6 +240,8 @@ def draw_tileset_atlas():
         draw_floor_tile(),
         draw_garden_grass(),
         draw_garden_path(),
+        door_left,
+        door_right,
     ]
     atlas = new_image(TILE_SIZE * len(tiles), TILE_SIZE)
     for index, tile in enumerate(tiles):
@@ -915,18 +941,6 @@ def draw_trash_container():
     return image
 
 
-def draw_door():
-    image = new_image(24, 28)
-    pixels = image.load()
-    fill_rect(pixels, 0, 0, 23, 27, PALETTE["wood_dark"])
-    fill_rect(pixels, 2, 2, 21, 27, PALETTE["wood"])
-    fill_rect(pixels, 2, 2, 21, 2, PALETTE["wood_light"])
-    _draw_rectangle_outline(pixels, 4, 4, 19, 12, PALETTE["wood_dark"])
-    _draw_rectangle_outline(pixels, 4, 15, 19, 24, PALETTE["wood_dark"])
-    fill_rect(pixels, 17, 14, 18, 16, PALETTE["gold"])
-    return image
-
-
 # --- application icon ----------------------------------------------------------
 
 def draw_icon():
@@ -1328,7 +1342,6 @@ def main():
     save(draw_garden_path(), "garden_path.png", directory)
     save(draw_fence(), "fence.png", directory)
     save(draw_trash_container(), "trash_container.png", directory)
-    save(draw_door(), "door.png", directory)
     save(draw_kitchen_counter(), "kitchen_counter.png", directory)
     save(draw_dining_table(), "dining_table.png", directory)
     save(draw_trash_can(), "trash_can.png", directory)

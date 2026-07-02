@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=7 format=3]
+[gd_resource type="Theme" load_steps=8 format=3]
 
 [ext_resource type="FontFile" path="res://assets/font.fnt" id="1_font"]
 
@@ -26,6 +26,14 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.6, 0.5, 0.34, 1)
 
+[sub_resource type="StyleBoxFlat" id="button_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.85, 0.5, 1)
+
 [sub_resource type="StyleBoxFlat" id="button_pressed"]
 bg_color = Color(0.4, 0.32, 0.2, 0.95)
 border_width_left = 1
@@ -38,6 +46,7 @@ border_color = Color(0.7, 0.58, 0.36, 1)
 default_font = ExtResource("1_font")
 default_font_size = 7
 Button/colors/font_color = Color(0.92, 0.9, 0.86, 1)
+Button/styles/focus = SubResource("button_focus")
 Button/styles/hover = SubResource("button_hover")
 Button/styles/normal = SubResource("button_normal")
 Button/styles/pressed = SubResource("button_pressed")
