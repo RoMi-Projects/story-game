@@ -54,7 +54,7 @@ styleboxes itself — otherwise popups lose their background.
   `on_primary()` + `global_position`; `on_secondary()` is optional (furniture
   pickup).
 - `QuestManager` — the "Take Out the Trash" quest state machine
-  (`NOT_STARTED→ACCEPTED→COLLECTING→DELIVERED→COMPLETED`). Tracks the 8 collected
+  (`NOT_STARTED→ACCEPTED→COLLECTING→DELIVERED→COMPLETED`). Tracks the collected
   trash piece IDs; transitions are guarded (`_advance(next, required)` no-ops if
   not in the required state). Emits `changed`; objects/markers/HUD subscribe.
 - `Inventory` — picked-up items, with a quest-item flag (⭐).
@@ -67,16 +67,19 @@ styleboxes itself — otherwise popups lose their background.
 **World construction (16px grid).** Walls/fences are a **`TileMapLayer`** named
 `Walls` in each world scene, driven by `assets/world_tileset.tres` (atlas
 `tileset_atlas.png`, tiles: wall / wall_window / wall_portrait / fence / floor /
-grass / path / wall_door_left / wall_door_right). Collision comes from the
-TileSet's physics layer — there are **no hardcoded wall rectangles**. A
-wall-mounted object *is* a wall tile: the window and portrait are the
-`wall_window`/`wall_portrait` tiles (rule: a wall object re-skins its wall cell).
-Doors follow the same rule: each exit is a **2-tile doorway baked into the wall**
+grass / path / wall_door_left / wall_door_right / wall_door_small). Collision
+comes from the TileSet's physics layer — there are **no hardcoded wall
+rectangles**. A wall-mounted object *is* a wall tile: the window and portrait are
+the `wall_window`/`wall_portrait` tiles (rule: a wall object re-skins its wall
+cell). Doors follow the same rule: each exit is a **doorway baked into the wall**
 (`wall_door_*`, no physics = a walkable opening) with a spriteless `Door` Area2D
-trigger sitting in the gap. The house's bottom wall and the garden's north edge
-(the house's outside wall) share the doorway, and each `Door.target_spawn` places
-the player just inside the *other* side's opening, so the geography stays coherent. Floor/grass/path stay as repeating background sprites (no
-physics). The TileMap is committed and **editor-paintable**; the cell bytes
+trigger sitting in the gap, sized by its `opening` export (2×1 tiles for the
+house↔garden doorway, 1×1 `wall_door_small` for the house↔bedroom one). The house's
+bottom wall and the garden's north edge (the house's outside wall) share the wide
+doorway; the bedroom sits behind the bottom of the house's left wall. Each
+`Door.target_spawn` places the player just inside the *other* side's opening, so
+the geography stays coherent. Floor/grass/path stay as repeating background
+sprites (no physics). The TileMap is committed and **editor-paintable**; the cell bytes
 (`tile_map_data`) are generated (see `tools/` + the byte layout), not hand-typed.
 - `WorldGrid` (`scripts/world/world_grid.gd`, one per scene, group `world_grid`) —
   the occupancy service: `to_cell`/`to_world`/`snap`, `footprint_of(texture)`
@@ -144,18 +147,23 @@ Losses set `GameState.flag_loss(enemy)` ("mouse"/"cat"); `Desi._ready` (house
 only) calls `activate_mouse()` and consumes `take_loss()` to walk over and react
 to the right culprit.
 
-**Cross-scene state.** Trash pieces live in both `scenes/world/house.tscn` and
-`scenes/world/garden.tscn`, each with an `@export piece_id`. On `_ready` a piece
-frees itself if its ID is already collected in `QuestManager`, so collected trash
-stays gone across the door transition. A test asserts the world holds exactly
-`TRASH_TOTAL` (8) pieces.
+**Cross-scene state.** Trash pieces live in `scenes/world/house.tscn`,
+`scenes/world/garden.tscn`, and `scenes/world/bedroom.tscn`, each with an
+`@export piece_id`. On `_ready` a piece frees itself if its ID is already
+collected in `QuestManager`, so collected trash stays gone across the door
+transition. A piece doesn't have to be a `TrashPiece` node that frees itself:
+the bedroom's `ClothesChair` (`scripts/quest/clothes_chair.gd`) stays in the
+world — and stays messy — its `piece_id` simply counts once per bag (a lost bag
+returns it via `drop_bag()`). A test asserts the world holds exactly
+`TRASH_TOTAL` (12) pieces.
 
 **Project layout.** Code and scenes are grouped by **domain**, with matching
 subfolders under `scripts/` and `scenes/`: `autoload/` and `core/` (scripts only),
 `actors/`, `world/`, `quest/`, `combat/`, `ui/`. File names are **snake_case**
 throughout (scenes too: `house.tscn`, not `House.tscn`). `assets/` stays flat
-(generated). The main scene is `scenes/world/house.tscn`; `garden.tscn` is reached
-via `Door` nodes that set `GameState` spawn then `change_scene_to_file`. Most
+(generated). The main scene is `scenes/world/house.tscn`; `garden.tscn` and
+`bedroom.tscn` are reached via `Door` nodes that set `GameState` spawn then
+`change_scene_to_file`. Most
 `scenes/<domain>/x.tscn` has a sibling `scripts/<domain>/x.gd`. References between
 files are explicit `res://` paths, so when moving a file, rewrite every reference
 to it (in `.tscn`/`.tres`, `project.godot`, and `tests/`) and reimport.
@@ -169,5 +177,5 @@ to it (in `.tscn`/`.tres`, `project.godot`, and `tests/`) and reimport.
   autoload scripts directly with `load("res://scripts/<domain>/x.gd").new()` (e.g.
   `scripts/autoload/quest_manager.gd`) instead of referencing the
   `QuestManager`/`Inventory` globals.
-- Adding/removing trash pieces means updating the count in both scenes and
+- Adding/removing trash pieces means updating the count in the world scenes and
   `QuestManager.TRASH_TOTAL` (the world-count test enforces they agree).
