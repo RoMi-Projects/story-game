@@ -77,12 +77,16 @@ smoke-boot of the game — on every pull request and on every push to `main`.
 
 The game is keyboard-driven; the on-screen touch buttons have been removed for the
 desktop build (the `touch_controls` scene is kept for the future mobile target).
+Combat is keyboard-driven too: **arrows** move the highlight between actions,
+**Interact** presses the selected one, and each battle message waits on screen
+until you press **Interact** again (a blinking `>` marks the wait).
 
 - Stand next to any piece of **furniture** and press Interact to see its name and
   a description. Press Pick up to remove it into your inventory (each item is its
   own placeable unit — groundwork for a future in-game store).
-- Walk through the **door** (bottom-left of the house) to reach the garden, and
-  the door in the garden to return.
+- Walk through the **doorway** in the house's bottom wall (bottom-left) to reach
+  the garden. The garden's north edge is the house's outside wall with the same
+  doorway — walk up through it to get back inside.
 - Press **B** for **Build mode** — a developer overlay that draws the world's
   16×16 tile grid with column/row indices (for reading a cell's coordinates when
   hand-placing furniture) plus a **legend of every key command**. Press **B**

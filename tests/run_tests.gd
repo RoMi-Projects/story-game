@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_test_garden_holds_a_cat()
 	_test_world_uses_tilemap_walls()
 	_test_world_tileset_has_physics()
+	_test_doors_are_walkable_wall_openings()
 	_test_world_grid_maps_cells_and_footprints()
 	_test_world_grid_tracks_occupancy()
 	_test_wall_objects_are_inspectable_fixtures()
@@ -51,6 +52,7 @@ func _initialize() -> void:
 	_test_inventory_removes_delivered_items()
 	_test_ui_font_is_a_crisp_bitmap()
 	_test_theme_gives_popups_a_background()
+	_test_theme_highlights_the_focused_button()
 	await _test_item_popup_reads_clearly()
 	_report()
 	quit(1 if _failed > 0 else 0)
@@ -274,6 +276,43 @@ func _test_world_tileset_has_physics() -> void:
 	_check("solid tiles carry a physics layer", tileset.get_physics_layers_count() >= 1)
 
 
+const DOOR_LEFT := Vector2i(7, 0)
+const DOOR_RIGHT := Vector2i(8, 0)
+
+
+func _test_doors_are_walkable_wall_openings() -> void:
+	var tileset: TileSet = load("res://assets/world_tileset.tres")
+	var source := tileset.get_source(0) as TileSetAtlasSource
+	var opening := source.get_tile_data(DOOR_LEFT, 0)
+	_check("door tiles exist in the atlas", source.has_tile(DOOR_LEFT) and source.has_tile(DOOR_RIGHT))
+	_check("door tiles are walkable openings (no collision)",
+		opening.get_collision_polygons_count(0) == 0)
+	var house := _walls_of("res://scenes/world/house.tscn")
+	var garden := _walls_of("res://scenes/world/garden.tscn")
+	_check("the house bottom wall holds the garden doorway",
+		house.get_cell_atlas_coords(Vector2i(2, 10)) == DOOR_LEFT
+		and house.get_cell_atlas_coords(Vector2i(3, 10)) == DOOR_RIGHT)
+	_check("the garden north edge is the house wall with its doorway",
+		garden.get_cell_atlas_coords(Vector2i(0, 0)) == Vector2i.ZERO
+		and garden.get_cell_atlas_coords(Vector2i(9, 0)) == DOOR_LEFT
+		and garden.get_cell_atlas_coords(Vector2i(10, 0)) == DOOR_RIGHT)
+	house.free()
+	garden.free()
+
+
+func _walls_of(scene_path: String) -> TileMapLayer:
+	var state := (load(scene_path) as PackedScene).get_state()
+	for node in state.get_node_count():
+		if String(state.get_node_name(node)) != "Walls":
+			continue
+		var layer := TileMapLayer.new()
+		for property in state.get_node_property_count(node):
+			layer.set(state.get_node_property_name(node, property),
+				state.get_node_property_value(node, property))
+		return layer
+	return null
+
+
 func _test_world_grid_maps_cells_and_footprints() -> void:
 	var grid = load("res://scripts/world/world_grid.gd").new()
 	_check("a pixel maps to its 16px cell", grid.to_cell(Vector2(40, 20)) == Vector2i(2, 1))
@@ -382,6 +421,13 @@ func _test_theme_gives_popups_a_background() -> void:
 	var panel := theme.get_stylebox("panel", "Panel") as StyleBoxFlat
 	_check("popups have an opaque panel background", panel != null and panel.bg_color.a > 0.9)
 	_check("buttons keep a visible style", theme.get_stylebox("normal", "Button") != null)
+
+
+func _test_theme_highlights_the_focused_button() -> void:
+	var theme: Theme = load("res://assets/ui_theme.tres")
+	var focus := theme.get_stylebox("focus", "Button") as StyleBoxFlat
+	_check("the keyboard-selected button shows a bright border",
+		focus != null and focus.border_color.a > 0.9 and focus.border_width_top > 0)
 
 
 # --- item popup ----------------------------------------------------------------

@@ -59,5 +59,5 @@ func _drop_freed_interactables() -> void:
 
 func _get_player() -> Node2D:
 	if _player == null or not is_instance_valid(_player):
-		_player = get_tree().get_first_node_in_group("player")
+		_player = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
 	return _player
