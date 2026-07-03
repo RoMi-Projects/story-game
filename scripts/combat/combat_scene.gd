@@ -4,15 +4,15 @@ class_name CombatScene
 ## narrating lines the player advances with the interact button, locking the
 ## action menu while a turn plays out, and the routes back to the garden
 ## (win / escape) or home to the house (a loss). Concrete encounters — the mouse,
-## the cat — wire their own buttons and outcomes on top. Both keep a
+## the cat, the ghost — wire their own buttons and outcomes on top. Each keeps a
 ## `MessagePanel/Message` label and a `MenuPanel` so this base can drive them.
 ## The menu is keyboard-driven: arrows move the focus, interact presses.
+## A win/escape returns via `_return_to()`; a loss goes through
+## `GameState.send_home()`, the shared defeat route.
 
 signal _advanced
 
 const GARDEN := "res://scenes/world/garden.tscn"
-const HOUSE := "res://scenes/world/house.tscn"
-const HOUSE_SPAWN := Vector2(48, 142)
 
 @onready var _message: Label = $MessagePanel/Message
 @onready var _menu: Panel = $MenuPanel
@@ -92,16 +92,5 @@ func _blink(prompt: Label) -> void:
 	tween.tween_property(prompt, "modulate:a", 1.0, 0.35)
 
 
-func _lose_bag() -> void:
-	Inventory.remove_item(QuestManager.TRASH_ITEM)
-	QuestManager.drop_bag()
-
-
-func _return_to_garden() -> void:
-	get_tree().change_scene_to_file.call_deferred(GARDEN)
-
-
-func _retreat_to_house(enemy: String) -> void:
-	GameState.flag_loss(enemy)
-	GameState.set_spawn(HOUSE_SPAWN)
-	get_tree().change_scene_to_file.call_deferred(HOUSE)
+func _return_to(scene_path: String) -> void:
+	get_tree().change_scene_to_file.call_deferred(scene_path)

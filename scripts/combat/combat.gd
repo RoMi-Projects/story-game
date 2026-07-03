@@ -39,7 +39,7 @@ func _throw() -> void:
 		await _announce("Direct hit! The mouse bolts, and you scoop your bag back up.")
 		_win()
 	else:
-		_lose_bag()
+		QuestManager.spill_bag()
 		await _announce("You miss! The bag splits and your trash spills back across the garden.")
 		await _mouse_turn()
 
@@ -67,13 +67,13 @@ func _run() -> void:
 func _mouse_turn() -> void:
 	if CombatRules.mouse_charges(_rng):
 		await _announce("The mouse charges - you flee all the way home!")
-		GameState.suppress_mouse()
-		_retreat_to_house("mouse")
+		GameState.suppress("mouse")
+		GameState.send_home("mouse")
 	else:
 		await _announce("The mouse loses interest and vanishes into the grass.")
 		_win()
 
 
 func _win() -> void:
-	GameState.suppress_mouse()
-	_return_to_garden()
+	GameState.suppress("mouse")
+	_return_to(GARDEN)

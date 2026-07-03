@@ -36,13 +36,19 @@ func _process(_delta: float) -> void:
 			target.on_secondary()
 
 
+## Whether the pickup button currently has something to grab, so other systems
+## (placing a carried mouse trap) only react to the press when it doesn't.
+func has_pickup_target() -> bool:
+	return _nearest_interactable(true) != null
+
+
 func _nearest_interactable(must_pick_up := false) -> Node:
 	_drop_freed_interactables()
 	var player := _get_player()
 	var nearest: Node = null
 	var nearest_distance := INF
 	for interactable in _in_range:
-		if must_pick_up and not interactable.has_method("on_secondary"):
+		if must_pick_up and not _can_pick_up(interactable):
 			continue
 		if player == null:
 			return interactable
@@ -51,6 +57,17 @@ func _nearest_interactable(must_pick_up := false) -> Node:
 			nearest_distance = distance
 			nearest = interactable
 	return nearest
+
+
+# An object is a pickup target when it has `on_secondary()`; an optional
+# `can_pick_up()` lets it refuse case by case (a fixed mouse trap says no, so it
+# never swallows the pickup press meant for something else).
+func _can_pick_up(interactable: Node) -> bool:
+	if not interactable.has_method("on_secondary"):
+		return false
+	if interactable.has_method("can_pick_up"):
+		return interactable.can_pick_up()
+	return true
 
 
 func _drop_freed_interactables() -> void:

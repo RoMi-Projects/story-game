@@ -1,48 +1,22 @@
-extends Character
-## The garden mouse. It wanders until the player comes near, then chases them;
-## on contact it starts the combat scene. Movement, the walk animation and the
-## wander loop come from `Character`. The mouse stays gone after a fight (see
-## `GameState`) until the player has left for the house and returned.
-
-const COMBAT_SCENE := "res://scenes/combat/combat.tscn"
-
-# How close the player must be for the mouse to notice and to pounce.
-const DETECT_RANGE := 70.0
-const TOUCH_RANGE := 10.0
-
-var _engaged := false
+extends HuntingCharacter
+## The garden mouse. The hunt itself (wander, chase, combat on touch) comes from
+## `HuntingCharacter`; this adds the garden specifics: the mouse stays gone after
+## a fight until the player has been home — and for good once a mouse trap
+## catches it (see `GameState`) — and it never leaves the garden roam box.
 
 
 func _ready() -> void:
-	if not GameState.mouse_is_active():
-		queue_free()
-		return
-	_pick_new_target()
+	add_to_group("mouse")
+	super()
+
+
+func _may_hunt() -> bool:
+	return GameState.is_active("mouse")
 
 
 func _physics_process(delta: float) -> void:
-	if _engaged:
-		return
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null:
-		wander(delta)
-		return
-	var to_player: Vector2 = player.global_position - global_position
-	if to_player.length() <= TOUCH_RANGE:
-		_start_combat(player)
-	elif to_player.length() <= DETECT_RANGE:
-		walk(to_player.normalized(), delta)
-	else:
-		wander(delta)
+	super(delta)
 	_clamp_inside_garden()
-
-
-func _start_combat(player: Node) -> void:
-	_engaged = true
-	stop_walking()
-	# Remember where the player stood so the garden restores them after the fight.
-	GameState.set_spawn(player.global_position)
-	get_tree().change_scene_to_file.call_deferred(COMBAT_SCENE)
 
 
 func _clamp_inside_garden() -> void:

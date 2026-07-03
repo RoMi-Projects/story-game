@@ -31,7 +31,17 @@ func _initialize() -> void:
 	_test_throwing_the_bag_resets_the_collection()
 	_test_combat_odds_match_the_design()
 	_test_cat_combat_odds_match_the_design()
+	_test_ghost_combat_odds_match_the_design()
+	_test_ghost_questions_are_well_formed()
+	_test_basement_holds_a_ghost()
 	_test_mouse_respawn_is_remembered_across_areas()
+	_test_trapped_creatures_stay_gone_for_good()
+	_test_hunters_share_the_chase_behaviour()
+	_test_inventory_answers_what_it_holds()
+	_test_placed_traps_are_remembered_per_scene()
+	_test_mouse_trap_is_a_shared_walkable_object()
+	_test_world_scenes_restore_placed_traps()
+	_test_basement_maze_is_armed()
 	_test_garden_holds_a_mouse()
 	_test_garden_holds_a_cat()
 	_test_bedroom_holds_desis_chair()
@@ -108,7 +118,8 @@ func _test_quest_ignores_out_of_order_steps() -> void:
 func _test_world_holds_exactly_enough_pieces() -> void:
 	var placed := _count_pieces("res://scenes/world/house.tscn") \
 		+ _count_pieces("res://scenes/world/garden.tscn") \
-		+ _count_pieces("res://scenes/world/bedroom.tscn")
+		+ _count_pieces("res://scenes/world/bedroom.tscn") \
+		+ _count_pieces("res://scenes/world/basement.tscn")
 	var quest = load("res://scripts/autoload/quest_manager.gd").new()
 	_check("the world holds exactly TRASH_TOTAL pieces to find", placed == quest.TRASH_TOTAL)
 	quest.free()
@@ -198,6 +209,40 @@ func _test_cat_combat_odds_match_the_design() -> void:
 		_is_near(_ratio_over_trials(CombatRules.cat_breaks_bag, rng, trials), CombatRules.CAT_BREAKS_BAG_CHANCE))
 
 
+func _test_ghost_combat_odds_match_the_design() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20240601
+	var trials := 4000
+	_check("screaming scares the ghost about half the time",
+		_is_near(_ratio_over_trials(CombatRules.scream_scares_ghost, rng, trials), CombatRules.GHOST_FLEE_CHANCE))
+	_check("the ghost catches the player about half the time",
+		_is_near(_ratio_over_trials(CombatRules.ghost_catches, rng, trials), CombatRules.GHOST_CATCH_CHANCE))
+
+
+func _test_ghost_questions_are_well_formed() -> void:
+	var questions: Array = load("res://scripts/combat/ghost_combat.gd").QUESTIONS
+	_check("the ghost has exactly ten trivia questions", questions.size() == 10)
+	var broken := 0
+	for entry in questions:
+		if entry["answers"].size() != 3:
+			broken += 1
+		elif entry["correct"] < 0 or entry["correct"] >= entry["answers"].size():
+			broken += 1
+	_check("every question offers three answers and a valid correct one", broken == 0)
+
+
+func _test_basement_holds_a_ghost() -> void:
+	var basement := FileAccess.get_file_as_string("res://scenes/world/basement.tscn")
+	_check("the basement contains the ghost", basement.contains("scenes/actors/ghost.tscn"))
+	var ghost := FileAccess.get_file_as_string("res://scenes/actors/ghost.tscn")
+	_check("the ghost points at its combat scene",
+		ghost.contains("scenes/combat/ghost_combat.tscn"))
+	_check("the ghost floats free of walls and traps", ghost.contains("collision_layer = 0"))
+	var ghost_base = load("res://scripts/actors/ghost.gd").get_base_script()
+	_check("the ghost hunts through the shared HuntingCharacter",
+		ghost_base == load("res://scripts/core/hunting_character.gd"))
+
+
 func _ratio_over_trials(roll: Callable, rng: RandomNumberGenerator, trials: int) -> float:
 	var hits := 0
 	for _trial in trials:
@@ -212,15 +257,97 @@ func _is_near(actual: float, expected: float) -> bool:
 
 func _test_mouse_respawn_is_remembered_across_areas() -> void:
 	var state = load("res://scripts/autoload/game_state.gd").new()
-	_check("the mouse starts out roaming the garden", state.mouse_is_active())
-	state.suppress_mouse()
-	_check("after a fight the mouse stays gone this visit", not state.mouse_is_active())
-	state.activate_mouse()
-	_check("returning through the house brings the mouse back", state.mouse_is_active())
+	_check("the mouse starts out roaming the garden", state.is_active("mouse"))
+	state.suppress("mouse")
+	_check("after a fight the mouse stays gone this visit", not state.is_active("mouse"))
+	state.activate_all()
+	_check("returning through the house brings the mouse back", state.is_active("mouse"))
 	state.flag_loss("mouse")
 	_check("a loss names the culprit for Desi once", state.take_loss() == "mouse")
 	_check("the loss flag clears after it is read", state.take_loss() == "")
 	state.free()
+
+
+func _test_trapped_creatures_stay_gone_for_good() -> void:
+	var state = load("res://scripts/autoload/game_state.gd").new()
+	state.flag_trapped("mouse")
+	state.activate_all()
+	_check("a trapped mouse never comes back", not state.is_active("mouse"))
+	_check("trapping one creature leaves the others active", state.is_active("ghost"))
+	state.free()
+
+
+func _test_hunters_share_the_chase_behaviour() -> void:
+	var hunter = load("res://scripts/core/hunting_character.gd").new()
+	_check("a hunter may hunt unless a subclass says otherwise", hunter._may_hunt())
+	_check("a hunter notices the player before touching them",
+		hunter.detect_range > hunter.touch_range)
+	hunter.free()
+	var mouse_base = load("res://scripts/actors/mouse.gd").get_base_script()
+	_check("the mouse hunts through the shared HuntingCharacter",
+		mouse_base == load("res://scripts/core/hunting_character.gd"))
+	var mouse_scene := FileAccess.get_file_as_string("res://scenes/actors/mouse.tscn")
+	_check("the mouse points at its combat scene",
+		mouse_scene.contains("scenes/combat/combat.tscn"))
+
+
+func _test_inventory_answers_what_it_holds() -> void:
+	var inventory = load("res://scripts/autoload/inventory.gd").new()
+	inventory.add_item("Mouse Trap", "snap", null)
+	_check("the inventory knows an item it holds", inventory.has_item("Mouse Trap"))
+	_check("the inventory denies an item it lacks", not inventory.has_item("Cheese"))
+	inventory.free()
+
+
+func _test_placed_traps_are_remembered_per_scene() -> void:
+	var state = load("res://scripts/autoload/game_state.gd").new()
+	state.record_trap("res://scenes/world/house.tscn", Vector2i(4, 5))
+	state.record_trap("res://scenes/world/house.tscn", Vector2i(4, 5))
+	state.record_trap("res://scenes/world/garden.tscn", Vector2i(2, 2))
+	_check("a scene lists exactly the traps placed in it",
+		state.placed_trap_cells("res://scenes/world/house.tscn") == [Vector2i(4, 5)])
+	state.forget_trap("res://scenes/world/house.tscn", Vector2i(4, 5))
+	_check("a picked-up trap is forgotten",
+		state.placed_trap_cells("res://scenes/world/house.tscn").is_empty())
+	_check("other scenes keep their traps",
+		state.placed_trap_cells("res://scenes/world/garden.tscn") == [Vector2i(2, 2)])
+	state.free()
+
+
+func _test_mouse_trap_is_a_shared_walkable_object() -> void:
+	var trap_script = load("res://scripts/world/mouse_trap.gd")
+	_check("the trap reuses the QuestObject scaffolding",
+		trap_script.get_base_script() == load("res://scripts/quest/quest_object.gd"))
+	var scene := FileAccess.get_file_as_string("res://scenes/world/mouse_trap.tscn")
+	_check("the trap has a snap trigger for feet on the plate", scene.contains("SnapTrigger"))
+	_check("the snap trigger watches the player and the critters",
+		scene.contains("collision_mask = 3"))
+	var critters := FileAccess.get_file_as_string("res://scenes/actors/mouse.tscn") \
+		+ FileAccess.get_file_as_string("res://scenes/actors/cat.tscn")
+	_check("the mouse and the cat sit on the critter layer traps watch",
+		critters.count("collision_layer = 2") == 2)
+
+
+func _test_world_scenes_restore_placed_traps() -> void:
+	var missing := []
+	for scene_path in ["res://scenes/world/house.tscn", "res://scenes/world/garden.tscn",
+			"res://scenes/world/bedroom.tscn", "res://scenes/world/basement.tscn"]:
+		if not FileAccess.get_file_as_string(scene_path).contains("placed_traps.gd"):
+			missing.append(scene_path)
+	_check("every world scene restores the placed traps", missing.is_empty())
+
+
+func _test_basement_maze_is_armed() -> void:
+	var basement := FileAccess.get_file_as_string("res://scenes/world/basement.tscn")
+	_check("the labyrinth walls are mouse traps",
+		basement.contains("scenes/world/mouse_trap.tscn"))
+	_check("exactly six supply traps hide among them, identical to the rest",
+		basement.count("pickable = true") == 6)
+	_check("the maze hides six quest trash pieces",
+		_count_pieces("res://scenes/world/basement.tscn") == 6)
+	var house := FileAccess.get_file_as_string("res://scenes/world/house.tscn")
+	_check("the house holds the basement door",
+		house.contains("scenes/world/basement.tscn"))
 
 
 func _test_build_mode_starts_hidden_and_toggles() -> void:
@@ -273,7 +400,7 @@ func _test_bedroom_holds_desis_chair() -> void:
 
 func _test_world_uses_tilemap_walls() -> void:
 	for path in ["res://scenes/world/house.tscn", "res://scenes/world/garden.tscn",
-			"res://scenes/world/bedroom.tscn"]:
+			"res://scenes/world/bedroom.tscn", "res://scenes/world/basement.tscn"]:
 		var text := FileAccess.get_file_as_string(path)
 		_check(path + " builds walls from a TileMapLayer", text.contains("type=\"TileMapLayer\""))
 		_check(path + " dropped the hardcoded wall rectangles",
@@ -303,20 +430,26 @@ func _test_doors_are_walkable_wall_openings() -> void:
 	var house := _walls_of("res://scenes/world/house.tscn")
 	var garden := _walls_of("res://scenes/world/garden.tscn")
 	var bedroom := _walls_of("res://scenes/world/bedroom.tscn")
+	var basement := _walls_of("res://scenes/world/basement.tscn")
 	_check("the house bottom wall holds the garden doorway",
 		house.get_cell_atlas_coords(Vector2i(2, 10)) == DOOR_LEFT
 		and house.get_cell_atlas_coords(Vector2i(3, 10)) == DOOR_RIGHT)
 	_check("the house left wall holds the small bedroom doorway",
 		house.get_cell_atlas_coords(Vector2i(0, 9)) == DOOR_SMALL)
+	_check("the house bottom wall holds the small basement doorway",
+		house.get_cell_atlas_coords(Vector2i(16, 10)) == DOOR_SMALL)
 	_check("the garden north edge is the house wall with its doorway",
 		garden.get_cell_atlas_coords(Vector2i(0, 0)) == Vector2i.ZERO
 		and garden.get_cell_atlas_coords(Vector2i(9, 0)) == DOOR_LEFT
 		and garden.get_cell_atlas_coords(Vector2i(10, 0)) == DOOR_RIGHT)
 	_check("the bedroom right wall holds the doorway back to the house",
 		bedroom.get_cell_atlas_coords(Vector2i(19, 9)) == DOOR_SMALL)
+	_check("the basement top wall holds the doorway back up to the house",
+		basement.get_cell_atlas_coords(Vector2i(16, 0)) == DOOR_SMALL)
 	house.free()
 	garden.free()
 	bedroom.free()
+	basement.free()
 
 
 func _walls_of(scene_path: String) -> TileMapLayer:

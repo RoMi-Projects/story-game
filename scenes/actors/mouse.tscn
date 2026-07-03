@@ -7,9 +7,10 @@
 size = Vector2(10, 6)
 
 [node name="Mouse" type="CharacterBody2D"]
-collision_layer = 0
+collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
+combat_scene = "res://scenes/combat/combat.tscn"
 walk_speed = 52.0
 roam_min = Vector2(28, 28)
 roam_max = Vector2(292, 156)
