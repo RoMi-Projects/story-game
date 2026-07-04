@@ -13,6 +13,9 @@ const FRAME_HEIGHT := 24
 const WALK_FRAME_COUNT := 4
 const SECONDS_PER_FRAME := 0.15
 const ROW_FOR_FACING := {"down": 0, "up": 1, "left": 2, "right": 3}
+const DIRECTION_FOR_FACING := {
+	"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
+const FEET_OFFSET := Vector2(0, 9)
 
 @export var walk_speed: float = 60.0
 
@@ -51,6 +54,16 @@ func stop_walking() -> void:
 	_walk_frame = 0
 	_time_on_frame = 0.0
 	_show_frame()
+
+
+func facing_vector() -> Vector2:
+	return DIRECTION_FOR_FACING[_facing]
+
+
+## The world point under the character's feet (the collision box sits at the
+## base of the sprite, `FEET_OFFSET` below the node's centre).
+func feet_position() -> Vector2:
+	return global_position + FEET_OFFSET
 
 
 func face_towards(direction: Vector2) -> void:

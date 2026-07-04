@@ -65,6 +65,9 @@ PALETTE = {
     "sheet": (214, 216, 224, 255),
     "blanket": (92, 116, 178, 255),
     "blanket_dark": (70, 92, 148, 255),
+    "ghost": (232, 236, 248, 235),
+    "ghost_shadow": (196, 204, 226, 235),
+    "ghost_eye": (54, 58, 92, 255),
     "counter_top": (208, 208, 216, 255),
     "counter_top_dark": (168, 168, 180, 255),
     "metal": (176, 182, 192, 255),
@@ -770,6 +773,32 @@ def draw_nightstand():
     return image
 
 
+def draw_mouse_trap():
+    image, pixels = _new_trap_base()
+    fill_rect(pixels, 3, 2, 12, 3, PALETTE["metal"])
+    fill_rect(pixels, 3, 3, 3, 6, PALETTE["metal"])
+    fill_rect(pixels, 12, 3, 12, 6, PALETTE["metal"])
+    fill_rect(pixels, 7, 9, 8, 10, PALETTE["gold"])
+    pixels[7, 10] = PALETTE["gold_dark"]
+    return image
+
+
+def draw_mouse_trap_sprung():
+    image, pixels = _new_trap_base()
+    fill_rect(pixels, 3, 9, 12, 10, PALETTE["metal"])
+    return image
+
+
+def _new_trap_base():
+    image = new_image(TILE_SIZE, TILE_SIZE)
+    pixels = image.load()
+    fill_rect(pixels, 2, 6, 13, 13, PALETTE["wood"])
+    fill_rect(pixels, 2, 6, 13, 6, PALETTE["wood_light"])
+    fill_rect(pixels, 2, 13, 13, 13, PALETTE["wood_dark"])
+    fill_rect(pixels, 4, 7, 5, 8, PALETTE["metal"])
+    return image, pixels
+
+
 def draw_window():
     image = new_image(24, 20)
     pixels = image.load()
@@ -1204,6 +1233,70 @@ def draw_desi_smile():
 
 # --- Baby the cat and her combat scene -----------------------------------------
 
+def draw_ghost_spritesheet():
+    rows = ["down", "up", "left", "right"]
+    sheet = new_image(FRAME_WIDTH * WALK_FRAME_COUNT, FRAME_HEIGHT * len(rows))
+    for row_index, facing in enumerate(rows):
+        for frame in range(WALK_FRAME_COUNT):
+            cell = _draw_ghost_cell(facing, frame)
+            sheet.paste(cell, (frame * FRAME_WIDTH, row_index * FRAME_HEIGHT))
+    return sheet
+
+
+def _draw_ghost_cell(facing, frame):
+    image = new_image(FRAME_WIDTH, FRAME_HEIGHT)
+    pixels = image.load()
+    top = 6 + (1 if frame % 2 else 0)
+    _draw_ghost_body(pixels, top)
+    _draw_ghost_hem(pixels, top, frame)
+    _draw_ghost_face(pixels, top, facing)
+    return image
+
+
+def _draw_ghost_body(pixels, top):
+    fill_rect(pixels, 4, top + 2, 11, top + 11, PALETTE["ghost"])
+    fill_rect(pixels, 5, top, 10, top + 1, PALETTE["ghost"])
+    fill_rect(pixels, 4, top + 11, 4, top + 11, PALETTE["ghost_shadow"])
+    fill_rect(pixels, 11, top + 11, 11, top + 11, PALETTE["ghost_shadow"])
+
+
+def _draw_ghost_hem(pixels, top, frame):
+    for tail, x in enumerate(range(4, 12, 2)):
+        drop = top + 12 + ((tail + frame) % 2)
+        fill_rect(pixels, x, top + 12, x + 1, drop, PALETTE["ghost_shadow"])
+
+
+def _draw_ghost_face(pixels, top, facing):
+    if facing == "up":
+        return
+    if facing == "down":
+        fill_rect(pixels, 6, top + 4, 6, top + 5, PALETTE["ghost_eye"])
+        fill_rect(pixels, 9, top + 4, 9, top + 5, PALETTE["ghost_eye"])
+        fill_rect(pixels, 7, top + 8, 8, top + 8, PALETTE["ghost_eye"])
+        return
+    side = 5 if facing == "left" else 10
+    fill_rect(pixels, side, top + 4, side, top + 5, PALETTE["ghost_eye"])
+    fill_rect(pixels, side, top + 8, side + (1 if facing == "left" else -1), top + 8,
+              PALETTE["ghost_eye"])
+
+
+def draw_ghost_battle():
+    image = new_image(48, 40)
+    pixels = image.load()
+    fill_rect(pixels, 10, 8, 37, 29, PALETTE["ghost"])
+    fill_rect(pixels, 13, 4, 34, 7, PALETTE["ghost"])
+    fill_rect(pixels, 10, 29, 10, 29, PALETTE["ghost_shadow"])
+    fill_rect(pixels, 37, 29, 37, 29, PALETTE["ghost_shadow"])
+    for tail, x in enumerate(range(10, 38, 4)):
+        drop = 33 + (tail % 2) * 2
+        fill_rect(pixels, x, 30, x + 2, drop, PALETTE["ghost_shadow"])
+    fill_rect(pixels, 17, 13, 19, 17, PALETTE["ghost_eye"])
+    fill_rect(pixels, 28, 13, 30, 17, PALETTE["ghost_eye"])
+    fill_rect(pixels, 21, 22, 26, 26, PALETTE["ghost_eye"])
+    fill_rect(pixels, 22, 23, 25, 25, PALETTE["portrait_back"])
+    return image
+
+
 def draw_cat_spritesheet():
     rows = ["down", "up", "left", "right"]
     sheet = new_image(FRAME_WIDTH * WALK_FRAME_COUNT, FRAME_HEIGHT * len(rows))
@@ -1413,6 +1506,8 @@ def main():
     save(draw_desi_smile(), "desi_smile.png", directory)
     save(draw_mouse_spritesheet(), "mouse_spritesheet.png", directory)
     save(draw_mouse_battle(), "mouse_battle.png", directory)
+    save(draw_ghost_spritesheet(), "ghost_spritesheet.png", directory)
+    save(draw_ghost_battle(), "ghost_battle.png", directory)
     save(draw_cat_spritesheet(), "cat_spritesheet.png", directory)
     save(draw_cat_battle(), "cat_battle.png", directory)
     save(draw_cat_battle_happy(), "cat_battle_happy.png", directory)
@@ -1445,6 +1540,8 @@ def main():
     save(draw_wardrobe(), "wardrobe.png", directory)
     save(draw_nightstand(), "nightstand.png", directory)
     save(draw_chair_clothes(), "chair_clothes.png", directory)
+    save(draw_mouse_trap(), "mouse_trap.png", directory)
+    save(draw_mouse_trap_sprung(), "mouse_trap_sprung.png", directory)
     save(draw_window(), "window.png", directory)
     save(draw_wall_portrait(), "wall_portrait.png", directory)
     save(draw_icon(), "icon.png", directory)

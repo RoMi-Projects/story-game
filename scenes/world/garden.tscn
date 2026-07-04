@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/garden_grass.png" id="1"]
 [ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
@@ -18,12 +18,17 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/mouse.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/actors/cat.tscn" id="18"]
 [ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/world/placed_traps.gd" id="20"]
 
 [node name="Garden" type="Node2D"]
 y_sort_enabled = true
 
 [node name="WorldGrid" type="Node" parent="." groups=["world_grid"]]
 script = ExtResource("19")
+
+[node name="PlacedTraps" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("20")
 
 [node name="Grass" type="Sprite2D" parent="."]
 z_index = -2

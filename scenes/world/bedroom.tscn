@@ -1,8 +1,9 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floor_tile.png" id="1"]
 [ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
 [ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world/placed_traps.gd" id="22"]
 [ext_resource type="PackedScene" path="res://scenes/world/wall_fixture.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/world/placeable_item.tscn" id="5"]
 [ext_resource type="Texture2D" path="res://assets/bed.png" id="6"]
@@ -27,6 +28,10 @@ y_sort_enabled = true
 
 [node name="WorldGrid" type="Node" parent="." groups=["world_grid"]]
 script = ExtResource("3")
+
+[node name="PlacedTraps" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("22")
 
 [node name="Floor" type="Sprite2D" parent="."]
 z_index = -2

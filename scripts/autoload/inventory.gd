@@ -20,6 +20,13 @@ func add_item(item_name: String, description: String, texture: Texture2D, is_que
 	changed.emit()
 
 
+func has_item(item_name: String) -> bool:
+	for item in items:
+		if item["name"] == item_name:
+			return true
+	return false
+
+
 func remove_item(item_name: String) -> void:
 	for index in items.size():
 		if items[index]["name"] == item_name:

@@ -8,20 +8,43 @@ extends InteractiveCharacter
 const COMBAT_SCENE := "res://scenes/combat/cat_combat.tscn"
 const ANGRY := preload("res://assets/cat_angry.png")
 const SPEAKER := "Baby"
+const HOP_SECONDS := 0.5
+const HOP_DISTANCE := 20.0
+const HOP_HEIGHT := 8.0
 
 var _engaged := false
+var _hopping := false
 
 
 func _ready() -> void:
 	super()
+	add_to_group("cat")
 	_pick_new_target()
 
 
 func _physics_process(delta: float) -> void:
-	if _engaged or player_in_range():
+	if _engaged or _hopping or player_in_range():
 		stop_walking()
 		return
 	wander(delta)
+
+
+## Called by a mouse trap the cat walked into: she gracefully jumps it, landing
+## on the far side, and never sets it off.
+func hop_over(obstacle: Vector2) -> void:
+	if _hopping:
+		return
+	_hopping = true
+	var through := (obstacle - global_position).normalized()
+	if through == Vector2.ZERO:
+		through = Vector2.DOWN
+	var jump := create_tween()
+	jump.tween_property(self, "global_position", obstacle + through * HOP_DISTANCE, HOP_SECONDS)
+	var arc := create_tween()
+	arc.tween_property(_sprite, "position:y", _sprite.position.y - HOP_HEIGHT, HOP_SECONDS / 2)
+	arc.tween_property(_sprite, "position:y", _sprite.position.y, HOP_SECONDS / 2)
+	await jump.finished
+	_hopping = false
 
 
 func on_primary() -> void:

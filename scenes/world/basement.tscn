@@ -1,0 +1,283 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/floor_tile.png" id="1"]
+[ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world/placed_traps.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/world/mouse_trap.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/quest/trash_piece.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://assets/trash_can_litter.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/trash_paper.png" id="10"]
+[ext_resource type="Texture2D" path="res://assets/trash_apple.png" id="11"]
+[ext_resource type="Texture2D" path="res://assets/trash_banana.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/trash_fishbone.png" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/actors/ghost.tscn" id="18"]
+
+[node name="Basement" type="Node2D"]
+y_sort_enabled = true
+
+[node name="WorldGrid" type="Node" parent="." groups=["world_grid"]]
+script = ExtResource("3")
+
+[node name="PlacedTraps" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("4")
+
+[node name="Floor" type="Sprite2D" parent="."]
+z_index = -2
+modulate = Color(0.6, 0.58, 0.7, 1)
+texture_repeat = 2
+centered = false
+texture = ExtResource("1")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 180)
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -1
+modulate = Color(0.7, 0.68, 0.78, 1)
+tile_set = ExtResource("2")
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[node name="Trap1" parent="." instance=ExtResource("6")]
+position = Vector2(40, 40)
+
+[node name="Trap2" parent="." instance=ExtResource("6")]
+position = Vector2(56, 40)
+
+[node name="Trap3" parent="." instance=ExtResource("6")]
+position = Vector2(72, 40)
+
+[node name="Trap4" parent="." instance=ExtResource("6")]
+position = Vector2(88, 40)
+
+[node name="Trap5" parent="." instance=ExtResource("6")]
+position = Vector2(120, 40)
+
+[node name="Trap6" parent="." instance=ExtResource("6")]
+position = Vector2(136, 40)
+
+[node name="Trap7" parent="." instance=ExtResource("6")]
+position = Vector2(152, 40)
+
+[node name="Trap8" parent="." instance=ExtResource("6")]
+position = Vector2(168, 40)
+
+[node name="Trap9" parent="." instance=ExtResource("6")]
+position = Vector2(184, 40)
+
+[node name="Trap10" parent="." instance=ExtResource("6")]
+position = Vector2(216, 40)
+
+[node name="Trap11" parent="." instance=ExtResource("6")]
+position = Vector2(232, 40)
+
+[node name="Trap12" parent="." instance=ExtResource("6")]
+position = Vector2(264, 40)
+
+[node name="Trap13" parent="." instance=ExtResource("6")]
+position = Vector2(40, 56)
+
+[node name="Trap14" parent="." instance=ExtResource("6")]
+position = Vector2(88, 56)
+
+[node name="Trap15" parent="." instance=ExtResource("6")]
+position = Vector2(120, 56)
+
+[node name="Trap16" parent="." instance=ExtResource("6")]
+position = Vector2(184, 56)
+
+[node name="Trap17" parent="." instance=ExtResource("6")]
+position = Vector2(232, 56)
+
+[node name="Trap18" parent="." instance=ExtResource("6")]
+position = Vector2(264, 56)
+
+[node name="Trap19" parent="." instance=ExtResource("6")]
+position = Vector2(40, 72)
+
+[node name="Trap20" parent="." instance=ExtResource("6")]
+position = Vector2(88, 72)
+
+[node name="Trap21" parent="." instance=ExtResource("6")]
+position = Vector2(120, 72)
+
+[node name="Trap22" parent="." instance=ExtResource("6")]
+position = Vector2(184, 72)
+
+[node name="Trap23" parent="." instance=ExtResource("6")]
+position = Vector2(200, 72)
+
+[node name="Trap24" parent="." instance=ExtResource("6")]
+position = Vector2(216, 72)
+
+[node name="Trap25" parent="." instance=ExtResource("6")]
+position = Vector2(232, 72)
+
+[node name="Trap26" parent="." instance=ExtResource("6")]
+position = Vector2(264, 72)
+
+[node name="Trap27" parent="." instance=ExtResource("6")]
+position = Vector2(280, 72)
+pickable = true
+
+[node name="Trap28" parent="." instance=ExtResource("6")]
+position = Vector2(40, 88)
+
+[node name="Trap29" parent="." instance=ExtResource("6")]
+position = Vector2(72, 88)
+
+[node name="Trap30" parent="." instance=ExtResource("6")]
+position = Vector2(88, 88)
+
+[node name="Trap31" parent="." instance=ExtResource("6")]
+position = Vector2(120, 88)
+
+[node name="Trap32" parent="." instance=ExtResource("6")]
+position = Vector2(136, 88)
+
+[node name="Trap33" parent="." instance=ExtResource("6")]
+position = Vector2(232, 88)
+
+[node name="Trap34" parent="." instance=ExtResource("6")]
+position = Vector2(104, 104)
+pickable = true
+
+[node name="Trap35" parent="." instance=ExtResource("6")]
+position = Vector2(184, 104)
+
+[node name="Trap36" parent="." instance=ExtResource("6")]
+position = Vector2(200, 104)
+
+[node name="Trap37" parent="." instance=ExtResource("6")]
+position = Vector2(232, 104)
+
+[node name="Trap38" parent="." instance=ExtResource("6")]
+position = Vector2(264, 104)
+
+[node name="Trap39" parent="." instance=ExtResource("6")]
+position = Vector2(280, 104)
+
+[node name="Trap40" parent="." instance=ExtResource("6")]
+position = Vector2(40, 120)
+
+[node name="Trap41" parent="." instance=ExtResource("6")]
+position = Vector2(56, 120)
+
+[node name="Trap42" parent="." instance=ExtResource("6")]
+position = Vector2(72, 120)
+
+[node name="Trap43" parent="." instance=ExtResource("6")]
+position = Vector2(104, 120)
+
+[node name="Trap44" parent="." instance=ExtResource("6")]
+position = Vector2(120, 120)
+
+[node name="Trap45" parent="." instance=ExtResource("6")]
+position = Vector2(136, 120)
+
+[node name="Trap46" parent="." instance=ExtResource("6")]
+position = Vector2(152, 120)
+
+[node name="Trap47" parent="." instance=ExtResource("6")]
+position = Vector2(200, 120)
+
+[node name="Trap48" parent="." instance=ExtResource("6")]
+position = Vector2(232, 120)
+
+[node name="Trap49" parent="." instance=ExtResource("6")]
+position = Vector2(280, 120)
+
+[node name="Trap50" parent="." instance=ExtResource("6")]
+position = Vector2(40, 136)
+pickable = true
+
+[node name="Trap51" parent="." instance=ExtResource("6")]
+position = Vector2(72, 136)
+
+[node name="Trap52" parent="." instance=ExtResource("6")]
+position = Vector2(168, 136)
+pickable = true
+
+[node name="Trap53" parent="." instance=ExtResource("6")]
+position = Vector2(184, 136)
+
+[node name="Trap54" parent="." instance=ExtResource("6")]
+position = Vector2(200, 136)
+
+[node name="Trap55" parent="." instance=ExtResource("6")]
+position = Vector2(280, 136)
+
+[node name="Trap56" parent="." instance=ExtResource("6")]
+position = Vector2(72, 152)
+pickable = true
+
+[node name="Trap57" parent="." instance=ExtResource("6")]
+position = Vector2(120, 152)
+pickable = true
+
+[node name="Trap58" parent="." instance=ExtResource("6")]
+position = Vector2(248, 152)
+
+[node name="Trap59" parent="." instance=ExtResource("6")]
+position = Vector2(264, 152)
+
+[node name="TrashPiece1" parent="." instance=ExtResource("7")]
+position = Vector2(72, 56)
+texture = ExtResource("9")
+piece_id = "basement_1"
+
+[node name="TrashPiece2" parent="." instance=ExtResource("7")]
+position = Vector2(152, 72)
+texture = ExtResource("10")
+piece_id = "basement_2"
+
+[node name="TrashPiece3" parent="." instance=ExtResource("7")]
+position = Vector2(184, 120)
+texture = ExtResource("11")
+piece_id = "basement_3"
+
+[node name="TrashPiece4" parent="." instance=ExtResource("7")]
+position = Vector2(56, 136)
+texture = ExtResource("12")
+piece_id = "basement_4"
+
+[node name="TrashPiece5" parent="." instance=ExtResource("7")]
+position = Vector2(264, 136)
+texture = ExtResource("13")
+piece_id = "basement_5"
+
+[node name="TrashPiece6" parent="." instance=ExtResource("7")]
+position = Vector2(152, 152)
+texture = ExtResource("9")
+piece_id = "basement_6"
+
+[node name="Ghost" parent="." instance=ExtResource("18")]
+position = Vector2(60, 100)
+roam_min = Vector2(24, 24)
+roam_max = Vector2(296, 150)
+
+[node name="DoorToHouse" parent="." instance=ExtResource("5")]
+position = Vector2(264, 8)
+opening = Vector2i(1, 1)
+target_scene = "res://scenes/world/house.tscn"
+target_spawn = Vector2(264, 142)
+
+[node name="Player" parent="." instance=ExtResource("8")]
+position = Vector2(264, 20)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 90)
+
+[node name="ItemPopup" parent="." instance=ExtResource("14")]
+
+[node name="InventoryPanel" parent="." instance=ExtResource("15")]
+
+[node name="QuestLog" parent="." instance=ExtResource("16")]
+
+[node name="TrashCounter" parent="." instance=ExtResource("17")]

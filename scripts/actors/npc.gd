@@ -32,15 +32,19 @@ var _approaching_after_loss := false
 
 func _ready() -> void:
 	super()
+	add_to_group("npc")
 	QuestManager.changed.connect(_refresh_marker)
 	_heart.texture = HEART
 	_heart.visible = false
 	_refresh_marker()
 	_pick_new_target()
-	# Being back in the house means the garden mouse gets another go next visit.
-	GameState.activate_mouse()
+	# Being back in the house gives every suppressed creature another go.
+	GameState.activate_all()
 	_loss_enemy = GameState.take_loss()
 	_approaching_after_loss = _loss_enemy != ""
+	if _approaching_after_loss:
+		# The player stays put until Desi has walked over and had her word.
+		_set_player_frozen.call_deferred(true)
 
 
 func _physics_process(delta: float) -> void:
@@ -63,13 +67,34 @@ func _approach_player_after_loss(delta: float) -> void:
 		stop_walking()
 		face_towards(to_player)
 		_say(SMILE, _loss_line())
+		_set_player_frozen(false)
 		_approaching_after_loss = false
 		return
 	walk(to_player.normalized(), delta)
 
 
+func _set_player_frozen(frozen: bool) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null:
+		player.frozen = frozen
+
+
 func _loss_line() -> String:
-	return "Baby scared you off again?" if _loss_enemy == "cat" else "You saw the mouse again?"
+	match _loss_enemy:
+		"cat":
+			return "Baby scared you off again?"
+		"ghost":
+			return "Let me guess - the basement ghost scared you again?"
+		"trap":
+			return "Snapped by a mouse trap? Maybe stop carpeting the house with them, love."
+		_:
+			return "You saw the mouse again?"
+
+
+## Called by a mouse trap she just stepped on.
+func react_to_trap() -> void:
+	stop_walking()
+	_say(ANGRY, "Ouch! A mouse trap?! Roberto, you leave your stuff absolutely everywhere!")
 
 
 func _stop_and_face_player() -> void:

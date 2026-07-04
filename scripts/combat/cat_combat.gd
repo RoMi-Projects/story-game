@@ -39,7 +39,7 @@ func _pet() -> void:
 	if CombatRules.cat_pet_succeeds(_rng):
 		_enemy_sprite.texture = HAPPY
 		await _announce("Baby purrs and headbutts your hand. Meow! You part as friends.")
-		_return_to_garden()
+		_return_to(GARDEN)
 	else:
 		await _announce("Baby swats your hand away with a hiss.")
 		await _cat_turn()
@@ -55,14 +55,14 @@ func _call() -> void:
 
 func _go() -> void:
 	await _announce("You back away slowly and leave Baby to her garden.")
-	_return_to_garden()
+	_return_to(GARDEN)
 
 
 func _cat_turn() -> void:
 	if QuestManager.is_carrying() and CombatRules.cat_breaks_bag(_rng):
-		_lose_bag()
+		QuestManager.spill_bag()
 		await _announce("Baby pounces and shreds your trash bag! You retreat home.")
-		_retreat_to_house("cat")
+		GameState.send_home("cat")
 	else:
 		await _announce("Baby loses interest and slinks into the bushes.")
-		_return_to_garden()
+		_return_to(GARDEN)

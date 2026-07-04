@@ -10,7 +10,7 @@ size = Vector2(12, 6)
 size = Vector2(44, 44)
 
 [node name="Cat" type="CharacterBody2D"]
-collision_layer = 0
+collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")
 walk_speed = 30.0

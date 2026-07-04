@@ -12,7 +12,7 @@ enum State { NOT_STARTED, ACCEPTED, COLLECTING, DELIVERED, COMPLETED }
 
 const TITLE := "Take Out the Trash"
 const TRASH_ITEM := "Trash Bag"
-const TRASH_TOTAL := 12
+const TRASH_TOTAL := 18
 
 var state: State = State.NOT_STARTED
 
@@ -43,13 +43,21 @@ func deliver_trash() -> void:
 
 
 func drop_bag() -> void:
-	# Throwing the bag at the mouse and missing spills the haul: every collected
-	# piece returns to the world and the player must grab a fresh bag.
+	# Losing the bag spills the haul: every collected piece returns to the world
+	# and the player must grab a fresh bag.
 	if state != State.COLLECTING:
 		return
 	_collected_pieces.clear()
 	state = State.ACCEPTED
 	changed.emit()
+
+
+## The full "you lost the bag" beat, shared by every way to lose it (a missed
+## throw, a shredded bag, a snapped mouse trap): the bag leaves the inventory
+## and the collection resets.
+func spill_bag() -> void:
+	Inventory.remove_item(TRASH_ITEM)
+	drop_bag()
 
 
 func turn_in() -> void:
