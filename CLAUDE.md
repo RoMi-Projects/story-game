@@ -110,17 +110,22 @@ sprites (no physics). The TileMap is committed and **editor-paintable**; the cel
   ONE trap class for the basement labyrinth walls, the pickable supply hidden
   among them, and player-placed traps. A foot-sized `SnapTrigger` Area2D
   (mask 3: player/Desi layer 1 + critter layer 2) decides by group: player →
-  `spill_bag()` + `send_home("trap")`; `"npc"` (Desi) → trap springs (sprung
-  sprite, becomes pickable) + `desi.react_to_trap()`; `"mouse"` → mouse and trap
-  both freed + `flag_trapped("mouse")`; `"cat"` → `cat.hop_over()` (arc tween,
-  never triggers). The ghost (layer 0) is invisible to it. `pickable` traps go
-  to the inventory with the primary button.
+  `spill_bag()` + `send_home("trap")`; `"npc"` (Desi) → springs +
+  `desi.react_to_trap()`; `"mouse"` → mouse freed + `flag_trapped("mouse")`;
+  `"cat"` → `cat.hop_over()` (arc tween, never triggers). **Every snap destroys
+  the trap** (Desi's lingers `SNAP_LINGER_SECONDS` showing the sprung bar). The
+  ghost (layer 0) is invisible to it. `pickable` traps move like furniture:
+  primary *or* pickup button pockets them (`on_secondary` + the optional
+  `can_pick_up()` protocol keeps fixed traps from swallowing the pickup press),
+  and their interaction reach is widened to `PICKUP_MARGIN` (20px — a full
+  tile) because any closer would be standing on the snap plate.
 - `PlacedTraps` (`scripts/world/placed_traps.gd`, one Node2D per world scene,
   group `placed_traps`) — respawns the player-placed traps of its scene from the
   `GameState` store on `_ready`; `place(cell)`/`forget(cell)` keep the store in
-  sync. The player places a carried trap with the `pickup` button when
-  `InteractionManager.has_pickup_target()` is false, onto the faced free cell
-  (`WorldGrid.is_free`).
+  sync. The `pickup` button is **single-consumer**: `InteractionManager` routes
+  it to the nearest pickable, or falls through to `Player.place_trap()` (the
+  faced free cell, `WorldGrid.is_free`) — never both, so one press can't pick a
+  trap up and put it straight back down.
 
 **The basement maze** (`scenes/world/basement.tscn`): a Pac-Man-style labyrinth
 whose corridors are drawn by ~53 walkable-but-deadly `MouseTrap` cells (only the

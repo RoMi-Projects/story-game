@@ -26,12 +26,12 @@ func _physics_process(delta: float) -> void:
 		stop_walking()
 		return
 	walk(Input.get_vector("move_left", "move_right", "move_up", "move_down"), delta)
-	if Input.is_action_just_pressed("pickup") and not InteractionManager.has_pickup_target():
-		_try_place_trap()
 
 
-func _try_place_trap() -> void:
-	if not Inventory.has_item(MouseTrap.ITEM_NAME):
+## Called by the InteractionManager when the pickup button finds nothing to
+## grab: set a carried mouse trap down on the free cell the player faces.
+func place_trap() -> void:
+	if frozen or not Inventory.has_item(MouseTrap.ITEM_NAME):
 		return
 	var traps := get_tree().get_first_node_in_group("placed_traps")
 	var grid := WorldGrid.of(self)

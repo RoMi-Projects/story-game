@@ -30,16 +30,21 @@ func _process(_delta: float) -> void:
 	elif Input.is_action_just_pressed("pickup"):
 		# Pick the nearest object that can actually be picked up, so a non-pickable
 		# object standing between you and the furniture (a trash piece, a wall
-		# fixture) doesn't swallow the press.
+		# fixture) doesn't swallow the press. With nothing in reach the press
+		# falls through to placing a carried mouse trap. Routing both outcomes
+		# here keeps the button single-consumer: one press can never pick a trap
+		# up and put it straight back down.
 		var target := _nearest_interactable(true)
 		if target != null:
 			target.on_secondary()
+		else:
+			_place_carried_trap()
 
 
-## Whether the pickup button currently has something to grab, so other systems
-## (placing a carried mouse trap) only react to the press when it doesn't.
-func has_pickup_target() -> bool:
-	return _nearest_interactable(true) != null
+func _place_carried_trap() -> void:
+	var player := _get_player()
+	if player != null and player.has_method("place_trap"):
+		player.place_trap()
 
 
 func _nearest_interactable(must_pick_up := false) -> Node:

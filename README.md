@@ -174,13 +174,16 @@ over to tease you about planting quite so many mouse traps.
 
 A pocketed **Mouse Trap** can be placed anywhere in the world: press **Pick up**
 (**F**) with nothing to grab nearby and the trap is set on the free cell you are
-facing. Placed traps stay where you left them across room changes — and they
-don't care who steps on them:
+facing. A placed trap moves like furniture — stand next to it and press
+**Interact** (Space/E) *or* **Pick up** (F) to pocket it again, and place it
+somewhere else as often as you like. Placed traps stay where you left them
+across room changes — and they don't care who steps on them. **A triggered trap
+is spent**: it snaps shut and is destroyed.
 
 - **You** — snap! You lose the whole trash haul and wake up in the living room
-  to Desi's teasing.
-- **Desi** — the trap springs (harmlessly) and she complains that you leave your
-  stuff absolutely everywhere. A sprung trap can be picked back up and re-armed.
+  to Desi's teasing. The trap is gone.
+- **Desi** — the trap springs shut and crumbles away while she complains that
+  you leave your stuff absolutely everywhere.
 - **The garden mouse** — caught! The mouse and the trap both disappear, for
   good.
 - **Baby the cat** — she gracefully hops right over it, every single time.
