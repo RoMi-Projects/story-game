@@ -1,6 +1,12 @@
 # Godot 4 editor/import cache (regenerated automatically)
 .godot/
 
+# graphify knowledge graph (regenerate with: graphify update .)
+graphify-out/
+
+# Claude Code personal settings
+.claude/settings.local.json
+
 # Exported builds
 /build/
 /export/
