@@ -18,6 +18,7 @@ Inventory="*res://scripts/autoload/inventory.gd"
 QuestManager="*res://scripts/autoload/quest_manager.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 BuildMode="*res://scripts/autoload/build_mode.gd"
+Music="*res://scripts/autoload/music.gd"
 
 [display]
 

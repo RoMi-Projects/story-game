@@ -44,6 +44,15 @@ func _initialize() -> void:
 	_test_basement_maze_is_armed()
 	_test_garden_holds_a_mouse()
 	_test_garden_holds_a_cat()
+	_test_road_traffic_is_paced_and_even()
+	_test_a_car_hit_takes_the_shared_defeat_route()
+	_test_the_road_carries_traffic_and_the_bin()
+	_test_the_garden_gate_leads_to_the_road()
+	_test_the_road_has_a_neighbour_to_play()
+	_test_connect_four_stacks_and_detects_wins()
+	_test_loris_takes_or_blocks_the_winning_move()
+	_test_the_minigame_reuses_the_narration_base()
+	_test_map_music_loops_across_the_world()
 	_test_bedroom_holds_desis_chair()
 	_test_world_uses_tilemap_walls()
 	_test_world_tileset_has_physics()
@@ -121,7 +130,8 @@ func _test_world_holds_exactly_enough_pieces() -> void:
 		+ _count_pieces("res://scenes/world/bedroom.tscn") \
 		+ _count_pieces("res://scenes/world/basement.tscn")
 	var quest = load("res://scripts/autoload/quest_manager.gd").new()
-	_check("the world holds exactly TRASH_TOTAL pieces to find", placed == quest.TRASH_TOTAL)
+	_check("the scattered pieces plus Loris's stake make up TRASH_TOTAL",
+		placed == quest.TRASH_TOTAL - quest.STAKED_PIECES and quest.STAKED_PIECES == 3)
 	quest.free()
 
 
@@ -388,6 +398,148 @@ func _test_garden_holds_a_mouse() -> void:
 func _test_garden_holds_a_cat() -> void:
 	var garden := FileAccess.get_file_as_string("res://scenes/world/garden.tscn")
 	_check("the garden contains Baby the cat", garden.contains("scenes/actors/cat.tscn"))
+
+
+func _test_road_traffic_is_paced_and_even() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20240601
+	_check("cars head each way about half the time",
+		_is_near(_ratio_over_trials(RoadTraffic.goes_right, rng, 4000), RoadTraffic.RIGHTBOUND_CHANCE))
+	var out_of_range := 0
+	for _trial in 4000:
+		var gap := RoadTraffic.next_gap(rng)
+		if gap < RoadTraffic.MIN_GAP_SECONDS or gap > RoadTraffic.MAX_GAP_SECONDS:
+			out_of_range += 1
+	_check("the gap between cars stays within its pacing window", out_of_range == 0)
+
+
+func _test_a_car_hit_takes_the_shared_defeat_route() -> void:
+	var car := FileAccess.get_file_as_string("res://scripts/world/car.gd")
+	_check("a car spills the whole bag and sends the player home",
+		car.contains("QuestManager.spill_bag()") and car.contains("GameState.send_home(\"car\")"))
+	var scene := FileAccess.get_file_as_string("res://scenes/world/car.tscn")
+	_check("the car only detects the player and carries no physics body",
+		scene.contains("collision_mask = 1") and scene.contains("collision_layer = 0"))
+	var state = load("res://scripts/autoload/game_state.gd").new()
+	state.flag_loss("car")
+	_check("a car loss names itself as the culprit for Desi", state.take_loss() == "car")
+	state.free()
+	var desi := FileAccess.get_file_as_string("res://scripts/actors/npc.gd")
+	_check("Desi scolds the player about the road after a car loss",
+		desi.contains("Pay attention to the road"))
+
+
+func _test_the_road_carries_traffic_and_the_bin() -> void:
+	var road := FileAccess.get_file_as_string("res://scenes/world/road.tscn")
+	_check("the road runs a car spawner", road.contains("scripts/world/car_spawner.gd"))
+	_check("the trash bin lives across the road", road.contains("scenes/quest/trash_container.tscn"))
+	_check("the road has a gate back to the garden",
+		road.contains("scenes/world/garden.tscn"))
+	_check("the road builds walls from a TileMapLayer and wires the WorldGrid",
+		road.contains("type=\"TileMapLayer\"") and road.contains("world_grid"))
+
+
+func _test_the_garden_gate_leads_to_the_road() -> void:
+	var garden := FileAccess.get_file_as_string("res://scenes/world/garden.tscn")
+	_check("a gate in the garden leads out to the road", garden.contains("scenes/world/road.tscn"))
+	_check("the bin no longer sits in the garden",
+		not garden.contains("scenes/quest/trash_container.tscn"))
+
+
+func _test_the_road_has_a_neighbour_to_play() -> void:
+	var road := FileAccess.get_file_as_string("res://scenes/world/road.tscn")
+	_check("Loris waits on the road", road.contains("scenes/actors/loris.tscn"))
+	var loris_base = load("res://scripts/actors/loris.gd").get_base_script()
+	_check("Loris is a talk-to InteractiveCharacter",
+		loris_base == load("res://scripts/core/interactive_character.gd"))
+	var loris := FileAccess.get_file_as_string("res://scripts/actors/loris.gd")
+	_check("talking to Loris opens the Flush 4 game",
+		loris.contains("scenes/minigame/connect_four_scene.tscn"))
+	var sheet: Texture2D = load("res://assets/loris_spritesheet.png")
+	_check("Loris has a 4-direction walk spritesheet (4 rows x 4 frames)",
+		sheet.get_width() == FRAME_WIDTH * 4 and sheet.get_height() == FRAME_HEIGHT * 4)
+
+
+func _test_connect_four_stacks_and_detects_wins() -> void:
+	var game := ConnectFour.new()
+	_check("a disc settles on the bottom row", game.drop(0, ConnectFour.PLAYER) == ConnectFour.ROWS - 1)
+	_check("the next disc stacks on top", game.drop(0, ConnectFour.PLAYER) == ConnectFour.ROWS - 2)
+
+	var vertical := ConnectFour.new()
+	for _drop in ConnectFour.CONNECT:
+		vertical.drop(2, ConnectFour.PLAYER)
+	_check("four stacked discs win vertically", vertical.winner() == ConnectFour.PLAYER)
+
+	var horizontal := ConnectFour.new()
+	for col in ConnectFour.CONNECT:
+		horizontal.drop(col, ConnectFour.PLAYER)
+	_check("four discs in a row win horizontally", horizontal.winner() == ConnectFour.PLAYER)
+
+	var diagonal := _staircase_win()
+	_check("four discs on a diagonal win", diagonal.winner() == ConnectFour.PLAYER)
+
+	var full := ConnectFour.new()
+	for col in ConnectFour.COLS:
+		for row in ConnectFour.ROWS:
+			full.drop(col, ConnectFour.PLAYER if (col + row) % 2 == 0 else ConnectFour.RIVAL)
+	_check("a filled board reports itself full", full.is_full() and not full.can_drop(0))
+
+
+func _staircase_win() -> ConnectFour:
+	# Player discs at (5,0),(4,1),(3,2),(2,3) — a diagonal — over rival filler.
+	var game := ConnectFour.new()
+	game.drop(0, ConnectFour.PLAYER)
+	for _pad in 1:
+		game.drop(1, ConnectFour.RIVAL)
+	game.drop(1, ConnectFour.PLAYER)
+	for _pad in 2:
+		game.drop(2, ConnectFour.RIVAL)
+	game.drop(2, ConnectFour.PLAYER)
+	for _pad in 3:
+		game.drop(3, ConnectFour.RIVAL)
+	game.drop(3, ConnectFour.PLAYER)
+	return game
+
+
+func _test_loris_takes_or_blocks_the_winning_move() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20240601
+
+	var can_win := ConnectFour.new()
+	for _drop in 3:
+		can_win.drop(2, ConnectFour.RIVAL)
+	_check("Loris takes an immediate win", can_win.choose_ai_move(rng) == 2)
+
+	var must_block := ConnectFour.new()
+	for col in 3:
+		must_block.drop(col, ConnectFour.PLAYER)
+	_check("Loris blocks the player's immediate win", must_block.choose_ai_move(rng) == 3)
+
+
+func _test_the_minigame_reuses_the_narration_base() -> void:
+	var narrated = load("res://scripts/core/narrated_scene.gd")
+	_check("the creature fights build on the shared NarratedScene",
+		load("res://scripts/combat/combat_scene.gd").get_base_script() == narrated)
+	_check("the Flush 4 minigame reuses the same NarratedScene",
+		load("res://scripts/minigame/connect_four_scene.gd").get_base_script() == narrated)
+
+
+func _test_map_music_loops_across_the_world() -> void:
+	var settings := FileAccess.get_file_as_string("res://project.godot")
+	_check("the soundtrack is an autoload so it survives scene changes",
+		settings.contains("Music=\"*res://scripts/autoload/music.gd\""))
+	var map: AudioStream = load("res://assets/music_map.mp3")
+	var battle: AudioStream = load("res://assets/music_battle.mp3")
+	_check("both the map and battle themes are real audio over eight seconds long",
+		map is AudioStreamMP3 and map.get_length() > 8.0
+		and battle is AudioStreamMP3 and battle.get_length() > 8.0)
+	var music = load("res://scripts/autoload/music.gd").new()
+	var looped = music._looping(map)
+	_check("the autoload sets a theme to loop", looped.loop)
+	music.free()
+	var combat := FileAccess.get_file_as_string("res://scripts/combat/combat_scene.gd")
+	_check("the creature fights swap to the battle theme and restore the map theme",
+		combat.contains("Music.play_battle()") and combat.contains("Music.play_map()"))
 
 
 func _test_bedroom_holds_desis_chair() -> void:

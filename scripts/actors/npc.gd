@@ -87,6 +87,8 @@ func _loss_line() -> String:
 			return "Let me guess - the basement ghost scared you again?"
 		"trap":
 			return "Snapped by a mouse trap? Maybe stop carpeting the house with them, love."
+		"car":
+			return "Pay attention to the road when you're crossing it!"
 		_:
 			return "You saw the mouse again?"
 

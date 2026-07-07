@@ -69,6 +69,15 @@ styleboxes itself — otherwise popups lose their background.
   screen-space `CanvasLayer` overlay drawing the 16px tile grid (`TILE`) with
   column/row indices, to make hand-placing nodes in the `.tscn` files easy. It
   aligns 1:1 only because the camera shows the whole 320×180 world unscrolled.
+- `Music` (`extends AudioStreamPlayer`) — the looping soundtrack. Being an
+  autoload, one player persists across scene changes and switches theme by context:
+  `play_map()` (the default, `assets/music_map.mp3`) while roaming, and
+  `play_battle()` (`assets/music_battle.mp3`) during the creature fights —
+  `CombatScene._ready` asks for the battle theme and its `_exit_tree` restores the
+  map theme, so every fight outcome returns to map music. `_looping()` flips the
+  `AudioStreamMP3.loop` flag (split out so it's unit-testable). Both are
+  hand-supplied MP3s — the lone exception to the "all assets are generated
+  procedurally" rule.
 
 **World construction (16px grid).** Walls/fences are a **`TileMapLayer`** named
 `Walls` in each world scene, driven by `assets/world_tileset.tres` (atlas
@@ -168,12 +177,18 @@ than hand-editing 50 trap positions.
   `_wants_marker()`. `TrashPiece` extends it too and now **blocks its tile like
   any other object** (it releases the cell when bagged).
 
+**Narrated full-screen scenes.** `NarratedScene`
+(`scripts/core/narrated_scene.gd`, `extends Control`) is the shared base for a
+scene that narrates lines the player advances with `interact`: the dice seed, the
+`MessagePanel/Message` label, the press-to-advance `_announce()` (a blinking `>`,
+no timer), and `_return_to(scene_path)`. Subclasses supply their interactive body
+by overriding `_on_interact()`. Both the creature fights (`CombatScene`) and the
+Loris minigame (`ConnectFourGame`) build on it.
+
 **Combat.** Both encounters share `CombatScene` (`scripts/combat/combat_scene.gd`,
-`extends Control`), which owns the dice seed, the keyboard-driven menu (arrows move
-button focus — grabbed on ready — and the `interact` action presses; Space/Enter
-work natively via `ui_accept`, E is routed in `_unhandled_input`), the
-press-to-advance narration (`_announce()` shows a blinking `>` and awaits the
-`interact` press; there is no timer), the menu lock, and the routes home
+`extends NarratedScene`), which adds the keyboard-driven menu (arrows move
+button focus — grabbed on ready — and the `interact` action presses via
+`_on_interact`; Space/Enter work natively via `ui_accept`), the menu lock, and the routes home
 (`_return_to(scene_path)` for a win/escape; `GameState.send_home(enemy)` +
 `QuestManager.spill_bag()` for losses). The button focus
 highlight is the `Button/styles/focus` stylebox in `assets/ui_theme.tres`. Each fight is **one player action**, then — if
@@ -202,10 +217,22 @@ odds live in `scripts/combat/combat_rules.gd` as pure static functions taking a
   (`GameState.suppress("ghost")`) so it **always comes back** after the player
   has been home.
 
-Losses set `GameState.flag_loss(enemy)` ("mouse"/"cat"/"ghost"/"trap" — the last
-set by a snapped mouse trap, not a combat); `Desi._ready` (house only) calls
-`activate_all()` and consumes `take_loss()` to walk over and react to the right
-culprit.
+- **Car** (`car.gd` + `car.tscn`, no combat): the garden's south fence has a gate
+  (a `wall_door` opening + `gate.png` posts) leading through a `Door` to
+  `scenes/world/road.tscn`, where the **trash container now lives on the far
+  verge** — so from `COLLECTING` on, delivering means crossing traffic. A
+  `CarSpawner` (`scripts/world/car_spawner.gd`) drops cars into two opposing lanes
+  (top lane →, bottom lane ←) at random gaps; the pacing/direction dice are the
+  pure `RoadTraffic` (`scripts/world/road_traffic.gd`), unit-tested like
+  `CombatRules`. A `Car` is a detection-only `Area2D` (`collision_layer = 0`,
+  mask 1 — the player) that slides straight across and frees itself off-screen;
+  touching the player takes the shared defeat route (`QuestManager.spill_bag()` +
+  `GameState.send_home("car")`).
+
+Losses set `GameState.flag_loss(enemy)` ("mouse"/"cat"/"ghost"/"trap"/"car" — the
+last two set outside combat, by a snapped mouse trap and a passing car); `Desi._ready`
+(house only) calls `activate_all()` and consumes `take_loss()` to walk over and
+react to the right culprit.
 
 **Cross-scene state.** Trash pieces live in `scenes/world/house.tscn`,
 `scenes/world/garden.tscn`, `scenes/world/bedroom.tscn`, and
@@ -214,15 +241,28 @@ collected in `QuestManager`, so collected trash stays gone across the door
 transition. A piece doesn't have to be a `TrashPiece` node that frees itself:
 the bedroom's `ClothesChair` (`scripts/quest/clothes_chair.gd`) stays in the
 world — and stays messy — its `piece_id` simply counts once per bag (a lost bag
-returns it via `drop_bag()`). A test asserts the world holds exactly
-`TRASH_TOTAL` (18) pieces.
+returns it via `drop_bag()`). `TRASH_TOTAL` is 21: 18 pieces scattered through the
+world plus `QuestManager.STAKED_PIECES` (3) won from Loris; a test asserts the world
+holds exactly the scattered 18.
+
+**Loris & the Flush 4 minigame.** `Loris` (`scripts/actors/loris.gd`, `extends
+InteractiveCharacter`) stands on the road's north verge. Talking to him (anytime)
+opens `scenes/minigame/connect_four_scene.tscn` — `ConnectFourGame`
+(`scripts/minigame/connect_four_scene.gd`, `extends NarratedScene`): a Connect
+Four board where ← → slide a column cursor and `interact` drops a red disc, then
+Loris answers yellow. The rules and Loris's move live in the pure `ConnectFour`
+(`scripts/minigame/connect_four.gd`, unit-tested like `CombatRules`; Loris on Easy
+takes a win, else blocks, else plays random). Winning **while carrying the bag**
+awards his three staked pieces (`loris_1..3`) via `QuestManager.collect_piece`, so
+beating him is required to reach 21 (re-winnable — a lost bag un-collects them);
+winning otherwise is just a friendly game. Either result returns to the road.
 
 **Project layout.** Code and scenes are grouped by **domain**, with matching
 subfolders under `scripts/` and `scenes/`: `autoload/` and `core/` (scripts only),
 `actors/`, `world/`, `quest/`, `combat/`, `ui/`. File names are **snake_case**
 throughout (scenes too: `house.tscn`, not `House.tscn`). `assets/` stays flat
 (generated). The main scene is `scenes/world/house.tscn`; `garden.tscn`,
-`bedroom.tscn` and `basement.tscn` are reached via `Door` nodes that set `GameState` spawn then
+`bedroom.tscn`, `basement.tscn` and `road.tscn` are reached via `Door` nodes that set `GameState` spawn then
 `change_scene_to_file`. Most
 `scenes/<domain>/x.tscn` has a sibling `scripts/<domain>/x.gd`. References between
 files are explicit `res://` paths, so when moving a file, rewrite every reference
