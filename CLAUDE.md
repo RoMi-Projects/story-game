@@ -69,6 +69,15 @@ styleboxes itself — otherwise popups lose their background.
   screen-space `CanvasLayer` overlay drawing the 16px tile grid (`TILE`) with
   column/row indices, to make hand-placing nodes in the `.tscn` files easy. It
   aligns 1:1 only because the camera shows the whole 320×180 world unscrolled.
+- `Music` (`extends AudioStreamPlayer`) — the looping soundtrack. Being an
+  autoload, one player persists across scene changes and switches theme by context:
+  `play_map()` (the default, `assets/music_map.mp3`) while roaming, and
+  `play_battle()` (`assets/music_battle.mp3`) during the creature fights —
+  `CombatScene._ready` asks for the battle theme and its `_exit_tree` restores the
+  map theme, so every fight outcome returns to map music. `_looping()` flips the
+  `AudioStreamMP3.loop` flag (split out so it's unit-testable). Both are
+  hand-supplied MP3s — the lone exception to the "all assets are generated
+  procedurally" rule.
 
 **World construction (16px grid).** Walls/fences are a **`TileMapLayer`** named
 `Walls` in each world scene, driven by `assets/world_tileset.tres` (atlas

@@ -16,7 +16,15 @@ var _busy := false
 
 func _ready() -> void:
 	super()
+	Music.play_battle()
 	_focus_menu.call_deferred()
+
+
+# Whatever the outcome — win, escape or a loss — leaving the fight returns to a
+# world scene, so restore the map theme as the fight scene is freed.
+func _exit_tree() -> void:
+	if is_instance_valid(Music):
+		Music.play_map()
 
 
 func _on_interact() -> void:

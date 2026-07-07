@@ -52,6 +52,7 @@ func _initialize() -> void:
 	_test_connect_four_stacks_and_detects_wins()
 	_test_loris_takes_or_blocks_the_winning_move()
 	_test_the_minigame_reuses_the_narration_base()
+	_test_map_music_loops_across_the_world()
 	_test_bedroom_holds_desis_chair()
 	_test_world_uses_tilemap_walls()
 	_test_world_tileset_has_physics()
@@ -521,6 +522,24 @@ func _test_the_minigame_reuses_the_narration_base() -> void:
 		load("res://scripts/combat/combat_scene.gd").get_base_script() == narrated)
 	_check("the Flush 4 minigame reuses the same NarratedScene",
 		load("res://scripts/minigame/connect_four_scene.gd").get_base_script() == narrated)
+
+
+func _test_map_music_loops_across_the_world() -> void:
+	var settings := FileAccess.get_file_as_string("res://project.godot")
+	_check("the soundtrack is an autoload so it survives scene changes",
+		settings.contains("Music=\"*res://scripts/autoload/music.gd\""))
+	var map: AudioStream = load("res://assets/music_map.mp3")
+	var battle: AudioStream = load("res://assets/music_battle.mp3")
+	_check("both the map and battle themes are real audio over eight seconds long",
+		map is AudioStreamMP3 and map.get_length() > 8.0
+		and battle is AudioStreamMP3 and battle.get_length() > 8.0)
+	var music = load("res://scripts/autoload/music.gd").new()
+	var looped = music._looping(map)
+	_check("the autoload sets a theme to loop", looped.loop)
+	music.free()
+	var combat := FileAccess.get_file_as_string("res://scripts/combat/combat_scene.gd")
+	_check("the creature fights swap to the battle theme and restore the map theme",
+		combat.contains("Music.play_battle()") and combat.contains("Music.play_map()"))
 
 
 func _test_bedroom_holds_desis_chair() -> void:
