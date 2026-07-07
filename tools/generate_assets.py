@@ -135,6 +135,16 @@ PALETTE = {
     "cat_eye": (86, 150, 96, 255),
     "sky": (180, 214, 232, 255),
     "sky_low": (206, 230, 240, 255),
+    "asphalt": (78, 80, 86, 255),
+    "asphalt_dark": (62, 64, 70, 255),
+    "asphalt_light": (98, 100, 106, 255),
+    "road_line": (228, 216, 142, 255),
+    "car_red": (206, 70, 62, 255),
+    "car_red_dark": (158, 48, 44, 255),
+    "car_blue": (74, 118, 182, 255),
+    "car_blue_dark": (52, 86, 138, 255),
+    "car_glass": (150, 196, 222, 255),
+    "car_light": (250, 232, 150, 255),
 }
 
 
@@ -1063,6 +1073,67 @@ def draw_trash_container():
     return image
 
 
+# --- the road and its traffic --------------------------------------------------
+
+def draw_road():
+    image = new_image(TILE_SIZE, TILE_SIZE)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, TILE_SIZE - 1, TILE_SIZE - 1, PALETTE["asphalt"])
+    for x, y in [(2, 3), (11, 2), (6, 7), (14, 9), (4, 12), (9, 14)]:
+        pixels[x, y] = PALETTE["asphalt_dark"]
+    for x, y in [(5, 5), (12, 6), (8, 11), (3, 9)]:
+        pixels[x, y] = PALETTE["asphalt_light"]
+    return image
+
+
+def draw_road_line():
+    # A short dash on a transparent strip; tiled along the median it reads as a
+    # dashed lane divider.
+    image = new_image(TILE_SIZE, 2)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 8, 1, PALETTE["road_line"])
+    return image
+
+
+def draw_car_red():
+    return _draw_car(PALETTE["car_red"], PALETTE["car_red_dark"])
+
+
+def draw_car_blue():
+    return _draw_car(PALETTE["car_blue"], PALETTE["car_blue_dark"])
+
+
+def _draw_car(body, body_dark):
+    # A side-on car facing right; the scene flips it for left-bound traffic.
+    image = new_image(30, 16)
+    pixels = image.load()
+    fill_rect(pixels, 1, 6, 28, 12, body)
+    fill_rect(pixels, 1, 11, 28, 12, body_dark)
+    fill_rect(pixels, 8, 2, 22, 6, body)
+    fill_rect(pixels, 8, 2, 22, 2, body_dark)
+    fill_rect(pixels, 10, 3, 15, 5, PALETTE["car_glass"])
+    fill_rect(pixels, 17, 3, 21, 5, PALETTE["car_glass"])
+    fill_rect(pixels, 27, 6, 28, 8, PALETTE["car_light"])
+    fill_rect(pixels, 1, 6, 2, 8, PALETTE["car_red_dark"])
+    for center in (8, 22):
+        fill_rect(pixels, center - 2, 12, center + 2, 15, PALETTE["wheel"])
+    return image
+
+
+def draw_gate():
+    # Two fence posts flanking the walkable gap, with a short open gate panel.
+    image = new_image(36, 16)
+    pixels = image.load()
+    for post in (0, 33):
+        fill_rect(pixels, post, 1, post + 2, 15, PALETTE["fence"])
+        fill_rect(pixels, post, 13, post + 2, 15, PALETTE["fence_dark"])
+    fill_rect(pixels, 3, 3, 11, 4, PALETTE["fence"])
+    fill_rect(pixels, 3, 9, 11, 10, PALETTE["fence_dark"])
+    fill_rect(pixels, 24, 3, 32, 4, PALETTE["fence"])
+    fill_rect(pixels, 24, 9, 32, 10, PALETTE["fence_dark"])
+    return image
+
+
 # --- application icon ----------------------------------------------------------
 
 def draw_icon():
@@ -1529,6 +1600,11 @@ def main():
     save(draw_garden_grass(), "garden_grass.png", directory)
     save(draw_garden_path(), "garden_path.png", directory)
     save(draw_fence(), "fence.png", directory)
+    save(draw_road(), "road.png", directory)
+    save(draw_road_line(), "road_line.png", directory)
+    save(draw_car_red(), "car_red.png", directory)
+    save(draw_car_blue(), "car_blue.png", directory)
+    save(draw_gate(), "gate.png", directory)
     save(draw_trash_container(), "trash_container.png", directory)
     save(draw_kitchen_counter(), "kitchen_counter.png", directory)
     save(draw_dining_table(), "dining_table.png", directory)

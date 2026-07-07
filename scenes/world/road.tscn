@@ -1,0 +1,85 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/garden_grass.png" id="1"]
+[ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
+[ext_resource type="Texture2D" path="res://assets/road.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/road_line.png" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/quest/trash_container.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="12"]
+[ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/world/car_spawner.gd" id="14"]
+[ext_resource type="Texture2D" path="res://assets/gate.png" id="15"]
+
+[node name="Road" type="Node2D"]
+y_sort_enabled = true
+
+[node name="WorldGrid" type="Node" parent="." groups=["world_grid"]]
+script = ExtResource("13")
+
+[node name="Grass" type="Sprite2D" parent="."]
+z_index = -2
+texture_repeat = 2
+centered = false
+texture = ExtResource("1")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 180)
+
+[node name="RoadBand" type="Sprite2D" parent="."]
+z_index = -1
+texture_repeat = 2
+centered = false
+position = Vector2(0, 48)
+texture = ExtResource("3")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 64)
+
+[node name="Median" type="Sprite2D" parent="."]
+z_index = -1
+texture_repeat = 2
+centered = false
+position = Vector2(0, 79)
+texture = ExtResource("4")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 2)
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("2")
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 2, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 4, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 5, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 6, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 7, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 8, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 9, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 10, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 11, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 12, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 13, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 14, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 15, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 16, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 17, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 18, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 10, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 2, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 3, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 5, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 6, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 7, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 8, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 3, 0, 0, 0, 0, 0, 19, 0, 9, 0, 0, 0, 3, 0, 0, 0, 0, 0)
+
+[node name="GateTop" type="Sprite2D" parent="."]
+position = Vector2(160, 8)
+texture = ExtResource("15")
+
+[node name="TrashContainer" parent="." instance=ExtResource("10")]
+position = Vector2(160, 140)
+
+[node name="CarSpawner" type="Node2D" parent="."]
+script = ExtResource("14")
+
+[node name="DoorToGarden" parent="." instance=ExtResource("11")]
+position = Vector2(160, 8)
+target_scene = "res://scenes/world/garden.tscn"
+target_spawn = Vector2(160, 148)
+
+[node name="Player" parent="." instance=ExtResource("5")]
+position = Vector2(160, 32)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 90)
+
+[node name="DialogueBox" parent="." instance=ExtResource("6")]
+
+[node name="ItemPopup" parent="." instance=ExtResource("7")]
+
+[node name="InventoryPanel" parent="." instance=ExtResource("8")]
+
+[node name="QuestLog" parent="." instance=ExtResource("9")]
+
+[node name="TrashCounter" parent="." instance=ExtResource("12")]

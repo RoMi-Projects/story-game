@@ -202,10 +202,22 @@ odds live in `scripts/combat/combat_rules.gd` as pure static functions taking a
   (`GameState.suppress("ghost")`) so it **always comes back** after the player
   has been home.
 
-Losses set `GameState.flag_loss(enemy)` ("mouse"/"cat"/"ghost"/"trap" — the last
-set by a snapped mouse trap, not a combat); `Desi._ready` (house only) calls
-`activate_all()` and consumes `take_loss()` to walk over and react to the right
-culprit.
+- **Car** (`car.gd` + `car.tscn`, no combat): the garden's south fence has a gate
+  (a `wall_door` opening + `gate.png` posts) leading through a `Door` to
+  `scenes/world/road.tscn`, where the **trash container now lives on the far
+  verge** — so from `COLLECTING` on, delivering means crossing traffic. A
+  `CarSpawner` (`scripts/world/car_spawner.gd`) drops cars into two opposing lanes
+  (top lane →, bottom lane ←) at random gaps; the pacing/direction dice are the
+  pure `RoadTraffic` (`scripts/world/road_traffic.gd`), unit-tested like
+  `CombatRules`. A `Car` is a detection-only `Area2D` (`collision_layer = 0`,
+  mask 1 — the player) that slides straight across and frees itself off-screen;
+  touching the player takes the shared defeat route (`QuestManager.spill_bag()` +
+  `GameState.send_home("car")`).
+
+Losses set `GameState.flag_loss(enemy)` ("mouse"/"cat"/"ghost"/"trap"/"car" — the
+last two set outside combat, by a snapped mouse trap and a passing car); `Desi._ready`
+(house only) calls `activate_all()` and consumes `take_loss()` to walk over and
+react to the right culprit.
 
 **Cross-scene state.** Trash pieces live in `scenes/world/house.tscn`,
 `scenes/world/garden.tscn`, `scenes/world/bedroom.tscn`, and
@@ -222,7 +234,7 @@ subfolders under `scripts/` and `scenes/`: `autoload/` and `core/` (scripts only
 `actors/`, `world/`, `quest/`, `combat/`, `ui/`. File names are **snake_case**
 throughout (scenes too: `house.tscn`, not `House.tscn`). `assets/` stays flat
 (generated). The main scene is `scenes/world/house.tscn`; `garden.tscn`,
-`bedroom.tscn` and `basement.tscn` are reached via `Door` nodes that set `GameState` spawn then
+`bedroom.tscn`, `basement.tscn` and `road.tscn` are reached via `Door` nodes that set `GameState` spawn then
 `change_scene_to_file`. Most
 `scenes/<domain>/x.tscn` has a sibling `scripts/<domain>/x.gd`. References between
 files are explicit `res://` paths, so when moving a file, rewrite every reference

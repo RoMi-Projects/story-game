@@ -49,8 +49,14 @@ house = border(WALL, WALL, WALL, {
     (16, BOTTOM): DOOR_SMALL,
 })
 # Garden: the house's south wall (with its doorway) runs along the north edge;
-# fences everywhere else.
+# fences everywhere else, with a gate in the south fence leading out to the road.
 garden = border(WALL, FENCE, FENCE, {
+    (9, TOP): DOOR_LEFT, (10, TOP): DOOR_RIGHT,
+    (9, BOTTOM): DOOR_LEFT, (10, BOTTOM): DOOR_RIGHT,
+})
+# Road: a fenced strip whose only opening is the gate in the north fence back up
+# to the garden; the road itself runs off both sides for the passing cars.
+road = border(FENCE, FENCE, FENCE, {
     (9, TOP): DOOR_LEFT, (10, TOP): DOOR_RIGHT,
 })
 # Bedroom: a window in the top wall, the narrow doorway back to the living room
@@ -68,3 +74,6 @@ print(literal(garden))
 print()
 print("BEDROOM cells:", len(bedroom))
 print(literal(bedroom))
+print()
+print("ROAD cells:", len(road))
+print(literal(road))

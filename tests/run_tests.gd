@@ -44,6 +44,10 @@ func _initialize() -> void:
 	_test_basement_maze_is_armed()
 	_test_garden_holds_a_mouse()
 	_test_garden_holds_a_cat()
+	_test_road_traffic_is_paced_and_even()
+	_test_a_car_hit_takes_the_shared_defeat_route()
+	_test_the_road_carries_traffic_and_the_bin()
+	_test_the_garden_gate_leads_to_the_road()
 	_test_bedroom_holds_desis_chair()
 	_test_world_uses_tilemap_walls()
 	_test_world_tileset_has_physics()
@@ -388,6 +392,52 @@ func _test_garden_holds_a_mouse() -> void:
 func _test_garden_holds_a_cat() -> void:
 	var garden := FileAccess.get_file_as_string("res://scenes/world/garden.tscn")
 	_check("the garden contains Baby the cat", garden.contains("scenes/actors/cat.tscn"))
+
+
+func _test_road_traffic_is_paced_and_even() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20240601
+	_check("cars head each way about half the time",
+		_is_near(_ratio_over_trials(RoadTraffic.goes_right, rng, 4000), RoadTraffic.RIGHTBOUND_CHANCE))
+	var out_of_range := 0
+	for _trial in 4000:
+		var gap := RoadTraffic.next_gap(rng)
+		if gap < RoadTraffic.MIN_GAP_SECONDS or gap > RoadTraffic.MAX_GAP_SECONDS:
+			out_of_range += 1
+	_check("the gap between cars stays within its pacing window", out_of_range == 0)
+
+
+func _test_a_car_hit_takes_the_shared_defeat_route() -> void:
+	var car := FileAccess.get_file_as_string("res://scripts/world/car.gd")
+	_check("a car spills the whole bag and sends the player home",
+		car.contains("QuestManager.spill_bag()") and car.contains("GameState.send_home(\"car\")"))
+	var scene := FileAccess.get_file_as_string("res://scenes/world/car.tscn")
+	_check("the car only detects the player and carries no physics body",
+		scene.contains("collision_mask = 1") and scene.contains("collision_layer = 0"))
+	var state = load("res://scripts/autoload/game_state.gd").new()
+	state.flag_loss("car")
+	_check("a car loss names itself as the culprit for Desi", state.take_loss() == "car")
+	state.free()
+	var desi := FileAccess.get_file_as_string("res://scripts/actors/npc.gd")
+	_check("Desi scolds the player about the road after a car loss",
+		desi.contains("Pay attention to the road"))
+
+
+func _test_the_road_carries_traffic_and_the_bin() -> void:
+	var road := FileAccess.get_file_as_string("res://scenes/world/road.tscn")
+	_check("the road runs a car spawner", road.contains("scripts/world/car_spawner.gd"))
+	_check("the trash bin lives across the road", road.contains("scenes/quest/trash_container.tscn"))
+	_check("the road has a gate back to the garden",
+		road.contains("scenes/world/garden.tscn"))
+	_check("the road builds walls from a TileMapLayer and wires the WorldGrid",
+		road.contains("type=\"TileMapLayer\"") and road.contains("world_grid"))
+
+
+func _test_the_garden_gate_leads_to_the_road() -> void:
+	var garden := FileAccess.get_file_as_string("res://scenes/world/garden.tscn")
+	_check("a gate in the garden leads out to the road", garden.contains("scenes/world/road.tscn"))
+	_check("the bin no longer sits in the garden",
+		not garden.contains("scenes/quest/trash_container.tscn"))
 
 
 func _test_bedroom_holds_desis_chair() -> void:
