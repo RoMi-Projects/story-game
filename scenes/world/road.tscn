@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/garden_grass.png" id="1"]
 [ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="13"]
 [ext_resource type="Script" path="res://scripts/world/car_spawner.gd" id="14"]
 [ext_resource type="Texture2D" path="res://assets/gate.png" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/actors/loris.tscn" id="16"]
 
 [node name="Road" type="Node2D"]
 y_sort_enabled = true
@@ -59,6 +60,9 @@ texture = ExtResource("15")
 
 [node name="TrashContainer" parent="." instance=ExtResource("10")]
 position = Vector2(160, 140)
+
+[node name="Loris" parent="." instance=ExtResource("16")]
+position = Vector2(272, 30)
 
 [node name="CarSpawner" type="Node2D" parent="."]
 script = ExtResource("14")

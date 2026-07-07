@@ -12,7 +12,10 @@ enum State { NOT_STARTED, ACCEPTED, COLLECTING, DELIVERED, COMPLETED }
 
 const TITLE := "Take Out the Trash"
 const TRASH_ITEM := "Trash Bag"
-const TRASH_TOTAL := 18
+# 18 pieces are scattered across the world; the last 3 are Loris's stake, won at
+# his Connect Four table (see connect_four_scene.gd).
+const STAKED_PIECES := 3
+const TRASH_TOTAL := 21
 
 var state: State = State.NOT_STARTED
 

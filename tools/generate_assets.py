@@ -145,6 +145,18 @@ PALETTE = {
     "car_blue_dark": (52, 86, 138, 255),
     "car_glass": (150, 196, 222, 255),
     "car_light": (250, 232, 150, 255),
+    "loris_shirt": (96, 150, 104, 255),
+    "loris_shirt_shadow": (70, 116, 78, 255),
+    "loris_hair": (128, 128, 136, 255),
+    "loris_hair_shadow": (98, 98, 108, 255),
+    "loris_stache": (150, 150, 158, 255),
+    "c4_board": (58, 96, 176, 255),
+    "c4_board_dark": (42, 72, 140, 255),
+    "c4_hole": (30, 34, 52, 255),
+    "c4_red": (210, 72, 66, 255),
+    "c4_red_dark": (168, 50, 46, 255),
+    "c4_yellow": (238, 202, 82, 255),
+    "c4_yellow_dark": (198, 164, 56, 255),
 }
 
 
@@ -1134,6 +1146,121 @@ def draw_gate():
     return image
 
 
+# --- Loris the neighbour -------------------------------------------------------
+
+def draw_loris_spritesheet():
+    rows = ["down", "up", "left", "right"]
+    sheet = new_image(FRAME_WIDTH * WALK_FRAME_COUNT, FRAME_HEIGHT * len(rows))
+    for row_index, facing in enumerate(rows):
+        for frame in range(WALK_FRAME_COUNT):
+            cell = _draw_loris_cell(facing, frame)
+            sheet.paste(cell, (frame * FRAME_WIDTH, row_index * FRAME_HEIGHT))
+    return sheet
+
+
+def _draw_loris_cell(facing, frame):
+    image = new_image(FRAME_WIDTH, FRAME_HEIGHT)
+    pixels = image.load()
+    _draw_loris_head(pixels, facing)
+    _draw_loris_torso(pixels)
+    _draw_loris_arms(pixels)
+    _draw_legs(pixels, facing, frame)  # the walk-cycle legs are shared with the player
+    return image
+
+
+def _draw_loris_head(pixels, facing):
+    fill_rect(pixels, 4, 4, 11, 5, PALETTE["loris_hair"])
+    fill_rect(pixels, 4, 5, 4, 8, PALETTE["loris_hair_shadow"])
+    fill_rect(pixels, 11, 5, 11, 8, PALETTE["loris_hair_shadow"])
+    if facing == "up":
+        fill_rect(pixels, 5, 6, 10, 9, PALETTE["loris_hair"])
+        return
+    fill_rect(pixels, 5, 6, 10, 9, PALETTE["skin"])
+    fill_rect(pixels, 5, 9, 10, 9, PALETTE["skin_shadow"])
+    fill_rect(pixels, 6, 9, 9, 9, PALETTE["loris_stache"])
+    _draw_eyes(pixels, facing)  # the eye dots are shared with the player
+
+
+def _draw_loris_torso(pixels):
+    fill_rect(pixels, 5, 10, 10, 16, PALETTE["loris_shirt"])
+    fill_rect(pixels, 5, 10, 5, 16, PALETTE["loris_shirt_shadow"])
+    fill_rect(pixels, 10, 10, 10, 16, PALETTE["loris_shirt_shadow"])
+
+
+def _draw_loris_arms(pixels):
+    fill_rect(pixels, 3, 10, 4, 14, PALETTE["loris_shirt"])
+    fill_rect(pixels, 11, 10, 12, 14, PALETTE["loris_shirt"])
+    fill_rect(pixels, 3, 15, 4, 16, PALETTE["skin"])
+    fill_rect(pixels, 11, 15, 12, 16, PALETTE["skin"])
+
+
+def draw_loris_portrait():
+    image = new_image(32, 32)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 31, 31, PALETTE["portrait_back"])
+    fill_rect(pixels, 6, 4, 25, 7, PALETTE["loris_hair"])
+    fill_rect(pixels, 5, 7, 6, 26, PALETTE["loris_hair_shadow"])
+    fill_rect(pixels, 25, 7, 26, 26, PALETTE["loris_hair_shadow"])
+    fill_rect(pixels, 9, 8, 22, 27, PALETTE["skin"])
+    fill_rect(pixels, 9, 26, 22, 27, PALETTE["skin_shadow"])
+    fill_rect(pixels, 10, 16, 13, 18, PALETTE["eye_white"])
+    fill_rect(pixels, 18, 16, 21, 18, PALETTE["eye_white"])
+    pixels[12, 17] = PALETTE["outline"]
+    pixels[19, 17] = PALETTE["outline"]
+    fill_rect(pixels, 11, 13, 14, 13, PALETTE["outline"])
+    fill_rect(pixels, 17, 13, 20, 13, PALETTE["outline"])
+    fill_rect(pixels, 10, 21, 21, 22, PALETTE["loris_stache"])
+    for x, y in [(13, 24), (14, 25), (15, 25), (16, 25), (17, 25), (18, 24)]:
+        pixels[x, y] = PALETTE["mouth"]
+    return image
+
+
+# --- the Connect Four (Flush 4) minigame ---------------------------------------
+
+def _fill_disc(pixels, cx, cy, radius, color):
+    for y in range(cy - radius, cy + radius + 1):
+        for x in range(cx - radius, cx + radius + 1):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= radius * radius:
+                pixels[x, y] = color
+
+
+def _draw_connect4_cell(rim, face):
+    image = new_image(20, 20)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 19, 19, PALETTE["c4_board"])
+    fill_rect(pixels, 0, 0, 19, 0, PALETTE["c4_board_dark"])
+    fill_rect(pixels, 0, 19, 19, 19, PALETTE["c4_board_dark"])
+    _fill_disc(pixels, 10, 10, 7, rim)
+    _fill_disc(pixels, 10, 10, 6, face)
+    return image
+
+
+def draw_connect4_empty():
+    return _draw_connect4_cell(PALETTE["c4_board_dark"], PALETTE["c4_hole"])
+
+
+def draw_connect4_red():
+    image = _draw_connect4_cell(PALETTE["c4_red_dark"], PALETTE["c4_red"])
+    pixels = image.load()
+    pixels[8, 8] = PALETTE["car_light"]
+    return image
+
+
+def draw_connect4_yellow():
+    image = _draw_connect4_cell(PALETTE["c4_yellow_dark"], PALETTE["c4_yellow"])
+    pixels = image.load()
+    pixels[8, 8] = PALETTE["sparkle"]
+    return image
+
+
+def draw_connect4_cursor():
+    image = new_image(20, 8)
+    pixels = image.load()
+    for row in range(4):
+        fill_rect(pixels, 6 + row, 1 + row, 13 - row, 1 + row, PALETTE["c4_red"])
+    return image
+
+
 # --- application icon ----------------------------------------------------------
 
 def draw_icon():
@@ -1605,6 +1732,12 @@ def main():
     save(draw_car_red(), "car_red.png", directory)
     save(draw_car_blue(), "car_blue.png", directory)
     save(draw_gate(), "gate.png", directory)
+    save(draw_loris_spritesheet(), "loris_spritesheet.png", directory)
+    save(draw_loris_portrait(), "loris_portrait.png", directory)
+    save(draw_connect4_empty(), "connect4_empty.png", directory)
+    save(draw_connect4_red(), "connect4_red.png", directory)
+    save(draw_connect4_yellow(), "connect4_yellow.png", directory)
+    save(draw_connect4_cursor(), "connect4_cursor.png", directory)
     save(draw_trash_container(), "trash_container.png", directory)
     save(draw_kitchen_counter(), "kitchen_counter.png", directory)
     save(draw_dining_table(), "dining_table.png", directory)

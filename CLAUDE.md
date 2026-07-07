@@ -168,12 +168,18 @@ than hand-editing 50 trap positions.
   `_wants_marker()`. `TrashPiece` extends it too and now **blocks its tile like
   any other object** (it releases the cell when bagged).
 
+**Narrated full-screen scenes.** `NarratedScene`
+(`scripts/core/narrated_scene.gd`, `extends Control`) is the shared base for a
+scene that narrates lines the player advances with `interact`: the dice seed, the
+`MessagePanel/Message` label, the press-to-advance `_announce()` (a blinking `>`,
+no timer), and `_return_to(scene_path)`. Subclasses supply their interactive body
+by overriding `_on_interact()`. Both the creature fights (`CombatScene`) and the
+Loris minigame (`ConnectFourGame`) build on it.
+
 **Combat.** Both encounters share `CombatScene` (`scripts/combat/combat_scene.gd`,
-`extends Control`), which owns the dice seed, the keyboard-driven menu (arrows move
-button focus — grabbed on ready — and the `interact` action presses; Space/Enter
-work natively via `ui_accept`, E is routed in `_unhandled_input`), the
-press-to-advance narration (`_announce()` shows a blinking `>` and awaits the
-`interact` press; there is no timer), the menu lock, and the routes home
+`extends NarratedScene`), which adds the keyboard-driven menu (arrows move
+button focus — grabbed on ready — and the `interact` action presses via
+`_on_interact`; Space/Enter work natively via `ui_accept`), the menu lock, and the routes home
 (`_return_to(scene_path)` for a win/escape; `GameState.send_home(enemy)` +
 `QuestManager.spill_bag()` for losses). The button focus
 highlight is the `Button/styles/focus` stylebox in `assets/ui_theme.tres`. Each fight is **one player action**, then — if
@@ -226,8 +232,21 @@ collected in `QuestManager`, so collected trash stays gone across the door
 transition. A piece doesn't have to be a `TrashPiece` node that frees itself:
 the bedroom's `ClothesChair` (`scripts/quest/clothes_chair.gd`) stays in the
 world — and stays messy — its `piece_id` simply counts once per bag (a lost bag
-returns it via `drop_bag()`). A test asserts the world holds exactly
-`TRASH_TOTAL` (18) pieces.
+returns it via `drop_bag()`). `TRASH_TOTAL` is 21: 18 pieces scattered through the
+world plus `QuestManager.STAKED_PIECES` (3) won from Loris; a test asserts the world
+holds exactly the scattered 18.
+
+**Loris & the Flush 4 minigame.** `Loris` (`scripts/actors/loris.gd`, `extends
+InteractiveCharacter`) stands on the road's north verge. Talking to him (anytime)
+opens `scenes/minigame/connect_four_scene.tscn` — `ConnectFourGame`
+(`scripts/minigame/connect_four_scene.gd`, `extends NarratedScene`): a Connect
+Four board where ← → slide a column cursor and `interact` drops a red disc, then
+Loris answers yellow. The rules and Loris's move live in the pure `ConnectFour`
+(`scripts/minigame/connect_four.gd`, unit-tested like `CombatRules`; Loris on Easy
+takes a win, else blocks, else plays random). Winning **while carrying the bag**
+awards his three staked pieces (`loris_1..3`) via `QuestManager.collect_piece`, so
+beating him is required to reach 21 (re-winnable — a lost bag un-collects them);
+winning otherwise is just a friendly game. Either result returns to the road.
 
 **Project layout.** Code and scenes are grouped by **domain**, with matching
 subfolders under `scripts/` and `scenes/`: `autoload/` and `core/` (scripts only),
