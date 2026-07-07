@@ -22,9 +22,8 @@ const PROMPT := "Your move! Arrows to aim, the interact button to drop."
 const STAKED_PIECES := ["loris_1", "loris_2", "loris_3"]
 
 const INTRO := [
-	"Ah, Roberto! Sit, sit. You find me in ruins.",
-	"Flush 4 - four little discs in a row - it has utterly consumed me. I no longer sleep.",
-	"Beat me and I part with my three prize pieces of trash. Lose, and you'll hear how it went.",
+	"Roberto! Perfect timing. Sit down - let's play some Flush 4.",
+	"Four discs in a row and you win. Think you can take me?",
 ]
 
 @onready var _board: Control = $Board
@@ -106,7 +105,7 @@ func _drop_player_disc() -> void:
 
 
 func _take_loris_turn() -> void:
-	await _announce("Loris strokes his moustache and drops a disc.")
+	await _announce("Loris eyes the board and drops a disc.")
 	var col := _game.choose_ai_move(_rng)
 	_paint(_game.drop(col, ConnectFour.RIVAL), col, YELLOW_CELL)
 	if _game.winner() == ConnectFour.RIVAL:
@@ -120,19 +119,20 @@ func _take_loris_turn() -> void:
 
 func _finish_win() -> void:
 	if _award_staked_pieces():
-		await _announce("Four in a row! Loris gapes. \"Impressed, Roberto. Take my three prize pieces - you earned them.\"")
+		await _announce("Four in a row - you got me! \"Since you're off to throw the trash anyway,")
+		await _announce("throw these three for me too, so I can keep practicing.\"")
 	else:
-		await _announce("Four in a row! \"A fine game, Roberto,\" Loris sighs. \"A fine game.\"")
+		await _announce("Four in a row - you got me! \"Good game, Roberto. Let's run it back sometime.\"")
 	_return_to(ROAD)
 
 
 func _finish_loss() -> void:
-	await _announce("Loris slaps down four in a row and cackles. \"I'm simply built for this, Roberto! Come again soon.\"")
+	await _announce("Four in a row - that one's mine! \"Good game though, Roberto. Come challenge me again soon.\"")
 	_return_to(ROAD)
 
 
 func _finish_draw() -> void:
-	await _announce("The board fills with no winner. \"A draw! My nerves won't survive a rematch tonight,\" says Loris.")
+	await _announce("The board fills up with nobody winning. \"A draw! Not bad, Roberto. Rematch soon, yeah?\"")
 	_return_to(ROAD)
 
 
