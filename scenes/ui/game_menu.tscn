@@ -52,8 +52,8 @@ script = ExtResource("3")
 
 [node name="ActionMenu" type="Panel" parent="Panel"]
 layout_mode = 1
-offset_left = 74.0
-offset_top = 48.0
-offset_right = 196.0
-offset_bottom = 100.0
+offset_left = 38.0
+offset_top = 44.0
+offset_right = 202.0
+offset_bottom = 98.0
 script = ExtResource("4")

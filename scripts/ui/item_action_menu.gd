@@ -43,8 +43,10 @@ func chosen() -> Action:
 
 
 func _rebuild() -> void:
+	# Free the old rows now (not deferred) so the fresh first option, not a
+	# lingering stale one, is the row the cursor highlights.
 	for row in _rows.get_children():
-		row.queue_free()
+		row.free()
 	for action in _actions:
 		var label := Label.new()
 		label.text = _label_for(action)

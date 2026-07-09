@@ -771,9 +771,18 @@ func _test_item_action_menu_opens_with_choices() -> void:
 	menu.open(false)
 	_check("the action menu shows itself when opened", menu.visible)
 	_check("an ordinary item starts on Place", menu.chosen() == ItemActionMenu.Action.PLACE)
+	_check("opening highlights the first option", _first_action_highlighted(menu))
+	menu.open(false)
+	_check("reopening leaves no stale rows", menu.get_child(0).get_child_count() == 3)
+	_check("reopening still highlights the first option", _first_action_highlighted(menu))
 	menu.open(true)
 	_check("a quest item offers only Cancel", menu.chosen() == ItemActionMenu.Action.CANCEL)
 	menu.free()
+
+
+func _first_action_highlighted(menu) -> bool:
+	var first: Label = menu.get_child(0).get_child(0)
+	return first.get_theme_color("font_color") == ItemActionMenu.CURSOR_COLOR
 
 
 func _test_dialogue_advances_through_its_lines() -> void:

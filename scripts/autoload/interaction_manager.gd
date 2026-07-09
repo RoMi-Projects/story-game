@@ -59,9 +59,15 @@ func _place_carried_trap() -> bool:
 # Nothing in reach could be picked up, yet the player pressed pickup next to an
 # object (a trash can, a wall fixture): let Roberto say so instead of a silent no-op.
 func _announce_cannot_pick_up() -> void:
+	player_says("I can't pick up this.")
+
+
+## Put a line in Roberto's mouth in the dialogue box. Shared by every place the
+## player needs to voice why an action didn't happen (bad pickup, blocked placement).
+func player_says(message: String) -> void:
 	var dialogue := _dialogue_box()
 	if dialogue != null:
-		dialogue.open(PLAYER_NAME, PLAYER_PORTRAIT, "I can't pick up this.")
+		dialogue.open(PLAYER_NAME, PLAYER_PORTRAIT, message)
 
 
 func _advance_open_dialogue() -> bool:

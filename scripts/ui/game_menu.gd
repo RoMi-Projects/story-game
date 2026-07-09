@@ -115,10 +115,9 @@ func _action_input() -> void:
 func _run_action(action: ItemActionMenu.Action) -> void:
 	match action:
 		ItemActionMenu.Action.PLACE:
-			if _place_selected():
-				_close()
-			else:
-				_to_grid()
+			_close()
+			if not _place_selected():
+				InteractionManager.player_says("I can't place it here.")
 		ItemActionMenu.Action.TRASH:
 			Inventory.remove_at(_grid.selected_index())
 			_to_grid()
