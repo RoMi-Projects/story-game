@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floor_tile.png" id="1"]
 [ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
@@ -14,8 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/trash_banana.png" id="12"]
 [ext_resource type="Texture2D" path="res://assets/trash_fishbone.png" id="13"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="14"]
-[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="15"]
-[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/actors/ghost.tscn" id="18"]
 
@@ -276,8 +276,8 @@ position = Vector2(160, 90)
 
 [node name="ItemPopup" parent="." instance=ExtResource("14")]
 
-[node name="InventoryPanel" parent="." instance=ExtResource("15")]
+[node name="GameMenu" parent="." instance=ExtResource("15")]
 
-[node name="QuestLog" parent="." instance=ExtResource("16")]
+[node name="DialogueBox" parent="." instance=ExtResource("16")]
 
 [node name="TrashCounter" parent="." instance=ExtResource("17")]

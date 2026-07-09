@@ -62,6 +62,9 @@ func on_primary() -> void:
 
 
 func on_secondary() -> void:
+	if Inventory.is_full():
+		_popup().show_item(item_name, "Your bag is full!", texture)
+		return
 	_close_popup()
 	if solid:
 		var grid := WorldGrid.of(self)

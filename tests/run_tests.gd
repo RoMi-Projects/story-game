@@ -38,6 +38,8 @@ func _initialize() -> void:
 	_test_trapped_creatures_stay_gone_for_good()
 	_test_hunters_share_the_chase_behaviour()
 	_test_inventory_answers_what_it_holds()
+	_test_inventory_fills_up_at_its_cap()
+	_test_inventory_removes_by_index()
 	_test_placed_traps_are_remembered_per_scene()
 	_test_mouse_trap_is_a_shared_walkable_object()
 	_test_world_scenes_restore_placed_traps()
@@ -75,6 +77,8 @@ func _initialize() -> void:
 	_test_theme_highlights_the_focused_button()
 	await _test_item_popup_reads_clearly()
 	await _test_item_popup_fits_text_without_scrolling()
+	await _test_dialogue_advances_through_its_lines()
+	await _test_item_action_menu_opens_with_choices()
 	_report()
 	quit(1 if _failed > 0 else 0)
 
@@ -306,6 +310,30 @@ func _test_inventory_answers_what_it_holds() -> void:
 	inventory.add_item("Mouse Trap", "snap", null)
 	_check("the inventory knows an item it holds", inventory.has_item("Mouse Trap"))
 	_check("the inventory denies an item it lacks", not inventory.has_item("Cheese"))
+	inventory.free()
+
+
+func _test_inventory_fills_up_at_its_cap() -> void:
+	var inventory = load("res://scripts/autoload/inventory.gd").new()
+	for i in inventory.MAX_ITEMS - 1:
+		inventory.add_item("Junk %d" % i, "", null)
+	_check("a bag below its cap has room", not inventory.is_full())
+	inventory.add_item("Last", "", null)
+	_check("a bag at its cap is full", inventory.is_full())
+	inventory.free()
+
+
+func _test_inventory_removes_by_index() -> void:
+	var inventory = load("res://scripts/autoload/inventory.gd").new()
+	inventory.add_item("Mouse Trap", "", null)
+	inventory.add_item("Mouse Trap", "", null)
+	inventory.add_item("Sofa", "", null)
+	inventory.remove_at(1)
+	_check("removing by index drops exactly one entry", inventory.items.size() == 2)
+	_check("removing by index keeps the other same-named item", inventory.has_item("Mouse Trap"))
+	_check("removing by index leaves untouched items", inventory.has_item("Sofa"))
+	inventory.remove_at(9)
+	_check("removing an out-of-range index is a no-op", inventory.items.size() == 2)
 	inventory.free()
 
 
@@ -735,6 +763,46 @@ func _test_theme_highlights_the_focused_button() -> void:
 
 
 # --- item popup ----------------------------------------------------------------
+
+func _test_item_action_menu_opens_with_choices() -> void:
+	var menu = load("res://scripts/ui/item_action_menu.gd").new()
+	get_root().add_child(menu)
+	await process_frame
+	menu.open(false)
+	_check("the action menu shows itself when opened", menu.visible)
+	_check("an ordinary item starts on Place", menu.chosen() == ItemActionMenu.Action.PLACE)
+	_check("opening highlights the first option", _first_action_highlighted(menu))
+	menu.open(false)
+	_check("reopening leaves no stale rows", menu.get_child(0).get_child_count() == 3)
+	_check("reopening still highlights the first option", _first_action_highlighted(menu))
+	menu.open(true)
+	_check("a quest item offers only Cancel", menu.chosen() == ItemActionMenu.Action.CANCEL)
+	menu.free()
+
+
+func _first_action_highlighted(menu) -> bool:
+	var first: Label = menu.get_child(0).get_child(0)
+	return first.get_theme_color("font_color") == ItemActionMenu.CURSOR_COLOR
+
+
+func _test_dialogue_advances_through_its_lines() -> void:
+	var box = load("res://scenes/ui/dialogue_box.tscn").instantiate()
+	get_root().add_child(box)
+	await process_frame
+	var message := box.get_node("Panel/MessageLabel") as Label
+	box.open_lines("Desi", null, ["This house is a pigsty!", "Grab a bag and clean up!"])
+	_check("a multi-line popup opens on its first line", message.text == "This house is a pigsty!")
+	box.advance()
+	_check("the primary button reveals the next line", message.text == "Grab a bag and clean up!")
+	_check("the popup stays open while lines remain", box.is_open())
+	box.advance()
+	_check("the primary button closes the popup after the last line", not box.is_open())
+	box.open("Roberto", null, "I can't pick up this.")
+	_check("a single-line popup opens", box.is_open() and message.text == "I can't pick up this.")
+	box.advance()
+	_check("the primary button closes a single-line popup", not box.is_open())
+	box.free()
+
 
 func _test_item_popup_reads_clearly() -> void:
 	var popup = load("res://scenes/ui/item_popup.tscn").instantiate()

@@ -9,6 +9,9 @@ extends Node
 ## An interactable must expose `on_primary()` and `global_position`; an
 ## `on_secondary()` is optional (e.g. furniture can be picked up, Desi cannot).
 
+const PLAYER_NAME := "Roberto"
+const PLAYER_PORTRAIT := preload("res://assets/player_portrait.png")
+
 var _in_range: Array[Node] = []
 var _player: Node2D = null
 
@@ -24,6 +27,11 @@ func unregister(interactable: Node) -> void:
 
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("interact"):
+		# A conversation popup owns the primary press: it walks to the next line,
+		# or closes on the last one, so you never re-trigger the speaker (or start
+		# a fight) while reading.
+		if _advance_open_dialogue():
+			return
 		var target := _nearest_interactable()
 		if target != null:
 			target.on_primary()
@@ -37,14 +45,43 @@ func _process(_delta: float) -> void:
 		var target := _nearest_interactable(true)
 		if target != null:
 			target.on_secondary()
-		else:
-			_place_carried_trap()
+		elif not _place_carried_trap() and _nearest_interactable() != null:
+			_announce_cannot_pick_up()
 
 
-func _place_carried_trap() -> void:
+func _place_carried_trap() -> bool:
 	var player := _get_player()
 	if player != null and player.has_method("place_trap"):
-		player.place_trap()
+		return player.place_trap()
+	return false
+
+
+# Nothing in reach could be picked up, yet the player pressed pickup next to an
+# object (a trash can, a wall fixture): let Roberto say so instead of a silent no-op.
+func _announce_cannot_pick_up() -> void:
+	player_says("I can't pick up this.")
+
+
+## Put a line in Roberto's mouth in the dialogue box. Shared by every place the
+## player needs to voice why an action didn't happen (bad pickup, blocked placement).
+func player_says(message: String) -> void:
+	var dialogue := _dialogue_box()
+	if dialogue != null:
+		dialogue.open(PLAYER_NAME, PLAYER_PORTRAIT, message)
+
+
+func _advance_open_dialogue() -> bool:
+	var dialogue := _dialogue_box()
+	if dialogue != null and dialogue.is_open():
+		dialogue.advance()
+		return true
+	return false
+
+
+func _dialogue_box() -> Node:
+	if not is_inside_tree():
+		return null
+	return get_tree().get_first_node_in_group("dialogue_box")
 
 
 func _nearest_interactable(must_pick_up := false) -> Node:

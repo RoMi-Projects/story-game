@@ -1,0 +1,59 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_menu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_grid.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/quest_list_view.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/item_action_menu.gd" id="4"]
+
+[node name="GameMenu" type="CanvasLayer"]
+process_mode = 3
+script = ExtResource("1")
+
+[node name="Panel" type="Panel" parent="."]
+offset_left = 40.0
+offset_top = 20.0
+offset_right = 280.0
+offset_bottom = 160.0
+
+[node name="Tabs" type="HBoxContainer" parent="Panel"]
+layout_mode = 1
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 232.0
+offset_bottom = 19.0
+theme_override_constants/separation = 12
+
+[node name="InventoryTab" type="Label" parent="Panel/Tabs"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.7, 0.38, 1)
+text = "Inventory"
+
+[node name="QuestTab" type="Label" parent="Panel/Tabs"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
+text = "Quest"
+
+[node name="InventoryGrid" type="GridContainer" parent="Panel"]
+layout_mode = 1
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 130.0
+offset_bottom = 96.0
+script = ExtResource("2")
+
+[node name="QuestView" type="VBoxContainer" parent="Panel"]
+visible = false
+layout_mode = 1
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 230.0
+offset_bottom = 118.0
+script = ExtResource("3")
+
+[node name="ActionMenu" type="Panel" parent="Panel"]
+layout_mode = 1
+offset_left = 38.0
+offset_top = 44.0
+offset_right = 202.0
+offset_bottom = 98.0
+script = ExtResource("4")

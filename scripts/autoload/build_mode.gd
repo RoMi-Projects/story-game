@@ -19,7 +19,8 @@ const LABEL_MARGIN := 2.0
 const PANEL_COLOR := Color(0.05, 0.06, 0.1, 0.82)
 const KEY_COLOR := Color(0.4, 1.0, 1.0, 1.0)
 const PANEL_PAD := 5.0
-const KEY_COLUMN := 64.0
+# Gap kept between the key column and the description column.
+const KEY_GAP := 8.0
 
 # The keyboard controls, shown as a legend while Build Mode is on. Now that the
 # on-screen buttons are gone this is the reference for what each key does.
@@ -27,8 +28,7 @@ const COMMANDS := [
 	["Arrows/WASD", "Move"],
 	["Space / E", "Interact / talk"],
 	["F", "Pick up"],
-	["I / Tab", "Inventory"],
-	["J", "Quest log"],
+	["Tab", "Menu (bag / quests)"],
 	["B", "Build mode"],
 ]
 
@@ -124,7 +124,9 @@ func _draw_indices(columns: int, rows: int) -> void:
 
 func _draw_commands(size: Vector2) -> void:
 	var line_height := _font_size + 3.0
-	var panel := Vector2(148.0, (COMMANDS.size() + 1) * line_height + PANEL_PAD * 2.0)
+	var key_column := _widest_column(0) + KEY_GAP
+	var content_width := maxf(_text_width("COMMANDS"), key_column + _widest_column(1))
+	var panel := Vector2(content_width + PANEL_PAD * 2.0, (COMMANDS.size() + 1) * line_height + PANEL_PAD * 2.0)
 	var origin := (size - panel) * 0.5
 	_overlay.draw_rect(Rect2(origin, panel), PANEL_COLOR)
 	var baseline := origin.y + PANEL_PAD + _font_size
@@ -134,5 +136,16 @@ func _draw_commands(size: Vector2) -> void:
 		baseline += line_height
 		_overlay.draw_string(_font, Vector2(origin.x + PANEL_PAD, baseline), command[0],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size, KEY_COLOR)
-		_overlay.draw_string(_font, Vector2(origin.x + PANEL_PAD + KEY_COLUMN, baseline), command[1],
+		_overlay.draw_string(_font, Vector2(origin.x + PANEL_PAD + key_column, baseline), command[1],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size, LABEL_COLOR)
+
+
+func _text_width(text: String) -> float:
+	return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_size).x
+
+
+func _widest_column(index: int) -> float:
+	var widest := 0.0
+	for command in COMMANDS:
+		widest = maxf(widest, _text_width(command[index]))
+	return widest
