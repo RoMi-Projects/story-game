@@ -60,6 +60,9 @@ func description() -> String:
 
 
 func _pick_up() -> void:
+	if Inventory.is_full():
+		_flash_popup("Your bag is full!")
+		return
 	var popup := _popup()
 	if popup != null:
 		popup.close()

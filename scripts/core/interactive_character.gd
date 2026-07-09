@@ -56,6 +56,12 @@ func _say(portrait: Texture2D, message: String) -> void:
 		dialogue.open(_speaker(), portrait, message)
 
 
+func _say_lines(portrait: Texture2D, lines: Array) -> void:
+	var dialogue := _dialogue()
+	if dialogue != null:
+		dialogue.open_lines(_speaker(), portrait, lines)
+
+
 func _speaker() -> String:
 	return ""
 

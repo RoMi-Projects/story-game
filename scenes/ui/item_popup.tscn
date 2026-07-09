@@ -40,13 +40,3 @@ theme_override_constants/line_spacing = 0
 text = "..."
 horizontal_alignment = 1
 autowrap_mode = 2
-
-[node name="HintLabel" type="Label" parent="Panel"]
-layout_mode = 1
-offset_left = 6.0
-offset_top = 105.0
-offset_right = 170.0
-offset_bottom = 116.0
-theme_override_colors/font_color = Color(0.65, 0.65, 0.7, 1)
-text = "A: close   B: take"
-horizontal_alignment = 1

@@ -7,6 +7,9 @@ extends Node
 
 signal changed
 
+# The bag can hold this many items; a full bag refuses further pickups.
+const MAX_ITEMS := 15
+
 var items: Array[Dictionary] = []
 
 
@@ -20,6 +23,10 @@ func add_item(item_name: String, description: String, texture: Texture2D, is_que
 	changed.emit()
 
 
+func is_full() -> bool:
+	return items.size() >= MAX_ITEMS
+
+
 func has_item(item_name: String) -> bool:
 	for item in items:
 		if item["name"] == item_name:
@@ -30,6 +37,12 @@ func has_item(item_name: String) -> bool:
 func remove_item(item_name: String) -> void:
 	for index in items.size():
 		if items[index]["name"] == item_name:
-			items.remove_at(index)
-			changed.emit()
+			remove_at(index)
 			return
+
+
+func remove_at(index: int) -> void:
+	if index < 0 or index >= items.size():
+		return
+	items.remove_at(index)
+	changed.emit()

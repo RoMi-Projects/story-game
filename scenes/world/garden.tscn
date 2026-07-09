@@ -6,8 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="8"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/quest/trash_piece.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="13"]
@@ -107,8 +106,6 @@ position = Vector2(160, 90)
 
 [node name="ItemPopup" parent="." instance=ExtResource("7")]
 
-[node name="InventoryPanel" parent="." instance=ExtResource("8")]
-
-[node name="QuestLog" parent="." instance=ExtResource("9")]
+[node name="GameMenu" parent="." instance=ExtResource("8")]
 
 [node name="TrashCounter" parent="." instance=ExtResource("13")]

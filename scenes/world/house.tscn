@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/world/placeable_item.tscn" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/ui/inventory_panel.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="9"]
 [ext_resource type="Texture2D" path="res://assets/kitchen_counter.png" id="10"]
 [ext_resource type="Texture2D" path="res://assets/dining_table.png" id="11"]
 [ext_resource type="Texture2D" path="res://assets/sofa.png" id="12"]
@@ -20,7 +20,6 @@
 [ext_resource type="Texture2D" path="res://assets/wall_portrait.png" id="16"]
 [ext_resource type="PackedScene" path="res://scenes/quest/trash_can.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="18"]
-[ext_resource type="PackedScene" path="res://scenes/ui/quest_log.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/quest/trash_piece.tscn" id="20"]
 [ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="21"]
 [ext_resource type="Texture2D" path="res://assets/trash_banana.png" id="22"]
@@ -160,8 +159,6 @@ position = Vector2(160, 90)
 
 [node name="ItemPopup" parent="." instance=ExtResource("8")]
 
-[node name="InventoryPanel" parent="." instance=ExtResource("9")]
-
-[node name="QuestLog" parent="." instance=ExtResource("19")]
+[node name="GameMenu" parent="." instance=ExtResource("9")]
 
 [node name="TrashCounter" parent="." instance=ExtResource("21")]

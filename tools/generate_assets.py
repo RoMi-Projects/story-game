@@ -1403,6 +1403,31 @@ def draw_player_battle():
     return image
 
 
+def draw_player_portrait():
+    # Roberto's face for dialogue: a brown cap over brown hair, and a friendly grin.
+    image = new_image(32, 32)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 31, 31, PALETTE["portrait_back"])
+    fill_rect(pixels, 6, 6, 25, 24, PALETTE["hair"])
+    fill_rect(pixels, 9, 11, 22, 27, PALETTE["skin"])
+    fill_rect(pixels, 9, 26, 22, 27, PALETTE["skin_shadow"])
+    fill_rect(pixels, 6, 3, 25, 9, PALETTE["hat"])
+    fill_rect(pixels, 5, 6, 5, 9, PALETTE["hat"])
+    fill_rect(pixels, 26, 6, 26, 9, PALETTE["hat"])
+    fill_rect(pixels, 6, 9, 25, 10, PALETTE["hat_shadow"])
+    fill_rect(pixels, 11, 15, 14, 15, PALETTE["outline"])
+    fill_rect(pixels, 17, 15, 20, 15, PALETTE["outline"])
+    fill_rect(pixels, 10, 17, 13, 19, PALETTE["eye_white"])
+    fill_rect(pixels, 18, 17, 21, 19, PALETTE["eye_white"])
+    pixels[12, 18] = PALETTE["outline"]
+    pixels[19, 18] = PALETTE["outline"]
+    pixels[16, 21] = PALETTE["skin_shadow"]
+    pixels[16, 22] = PALETTE["skin_shadow"]
+    for x, y in [(13, 24), (14, 25), (15, 25), (16, 25), (17, 25), (18, 24)]:
+        pixels[x, y] = PALETTE["mouth"]
+    return image
+
+
 def draw_combat_bg():
     image = new_image(320, 180)
     pixels = image.load()
@@ -1711,6 +1736,7 @@ def main():
     save(draw_cat_battle_happy(), "cat_battle_happy.png", directory)
     save(draw_cat_angry(), "cat_angry.png", directory)
     save(draw_player_battle(), "player_battle.png", directory)
+    save(draw_player_portrait(), "player_portrait.png", directory)
     save(draw_combat_bg(), "combat_bg.png", directory)
     save(draw_player_carry_spritesheet(), "player_carry_spritesheet.png", directory)
     save(draw_marker_exclaim(), "marker_exclaim.png", directory)

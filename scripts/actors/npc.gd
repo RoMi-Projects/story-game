@@ -25,7 +25,6 @@ const INTRO_LINES := [
 @onready var _marker: Node2D = $QuestMarker
 @onready var _heart: Sprite2D = $Heart
 
-var _intro_line := 0
 var _loss_enemy := ""
 var _approaching_after_loss := false
 
@@ -109,7 +108,7 @@ func _stop_and_face_player() -> void:
 func on_primary() -> void:
 	match QuestManager.state:
 		QuestManager.State.NOT_STARTED:
-			_advance_intro()
+			_give_the_quest()
 		QuestManager.State.ACCEPTED, QuestManager.State.COLLECTING:
 			_say(ANGRY, "The trash won't pick itself up, you know.")
 		QuestManager.State.DELIVERED:
@@ -120,11 +119,11 @@ func on_primary() -> void:
 			_say(WINK, "Next time don't make me ask you!")
 
 
-func _advance_intro() -> void:
-	_say(ANGRY, INTRO_LINES[_intro_line])
-	_intro_line += 1
-	if _intro_line >= INTRO_LINES.size():
-		QuestManager.accept()
+# Lay out the whole briefing as one sequence the player reads through, and accept
+# the quest right away so the kitchen trash can lights up its marker as a guide.
+func _give_the_quest() -> void:
+	_say_lines(ANGRY, INTRO_LINES)
+	QuestManager.accept()
 
 
 func _refresh_marker() -> void:
@@ -142,10 +141,6 @@ func _pop_heart() -> void:
 	await get_tree().create_timer(HEART_SECONDS).timeout
 	if is_instance_valid(self):
 		_heart.visible = false
-
-
-func _on_player_exited() -> void:
-	_intro_line = 0
 
 
 func _speaker() -> String:
