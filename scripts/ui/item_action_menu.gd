@@ -24,7 +24,10 @@ func _ready() -> void:
 
 
 func open(is_quest_item: bool) -> void:
-	_actions = [Action.CANCEL] if is_quest_item else [Action.PLACE, Action.TRASH, Action.CANCEL]
+	if is_quest_item:
+		_actions = [Action.CANCEL]
+	else:
+		_actions = [Action.PLACE, Action.TRASH, Action.CANCEL]
 	_cursor = 0
 	_rebuild()
 	show()

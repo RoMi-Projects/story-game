@@ -78,6 +78,7 @@ func _initialize() -> void:
 	await _test_item_popup_reads_clearly()
 	await _test_item_popup_fits_text_without_scrolling()
 	await _test_dialogue_advances_through_its_lines()
+	await _test_item_action_menu_opens_with_choices()
 	_report()
 	quit(1 if _failed > 0 else 0)
 
@@ -762,6 +763,18 @@ func _test_theme_highlights_the_focused_button() -> void:
 
 
 # --- item popup ----------------------------------------------------------------
+
+func _test_item_action_menu_opens_with_choices() -> void:
+	var menu = load("res://scripts/ui/item_action_menu.gd").new()
+	get_root().add_child(menu)
+	await process_frame
+	menu.open(false)
+	_check("the action menu shows itself when opened", menu.visible)
+	_check("an ordinary item starts on Place", menu.chosen() == ItemActionMenu.Action.PLACE)
+	menu.open(true)
+	_check("a quest item offers only Cancel", menu.chosen() == ItemActionMenu.Action.CANCEL)
+	menu.free()
+
 
 func _test_dialogue_advances_through_its_lines() -> void:
 	var box = load("res://scenes/ui/dialogue_box.tscn").instantiate()
