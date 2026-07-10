@@ -69,9 +69,9 @@ bedroom = border(WALL, WALL, WALL, {
 # Second floor: a walled landing whose only exit is the down-stairs (a floor
 # object, not a wall opening). Three locked rooms are shut doors baked into the
 # walls: the office on the left, the bathroom up top, the guest room on the
-# right; a window on each side of the bathroom for light.
+# right. No windows up here — only the first-floor rooms have those.
 second_floor = border(WALL, WALL, WALL, {
-    (6, TOP): WINDOW, (10, TOP): DOOR_CLOSED, (14, TOP): WINDOW,
+    (10, TOP): DOOR_CLOSED,
     (0, 5): DOOR_CLOSED,
     (19, 5): DOOR_CLOSED,
 })
