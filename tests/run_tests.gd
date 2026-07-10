@@ -132,7 +132,8 @@ func _test_world_holds_exactly_enough_pieces() -> void:
 	var placed := _count_pieces("res://scenes/world/house.tscn") \
 		+ _count_pieces("res://scenes/world/garden.tscn") \
 		+ _count_pieces("res://scenes/world/bedroom.tscn") \
-		+ _count_pieces("res://scenes/world/basement.tscn")
+		+ _count_pieces("res://scenes/world/basement.tscn") \
+		+ _count_pieces("res://scenes/world/second_floor.tscn")
 	var quest = load("res://scripts/autoload/quest_manager.gd").new()
 	_check("the scattered pieces plus Loris's stake make up TRASH_TOTAL",
 		placed == quest.TRASH_TOTAL - quest.STAKED_PIECES and quest.STAKED_PIECES == 3)
