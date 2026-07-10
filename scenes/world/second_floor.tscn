@@ -1,0 +1,131 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/floor_tile.png" id="1"]
+[ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/world/world_grid.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/world/placed_traps.gd" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/world/placeable_item.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/world/wall_fixture.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/quest/trash_piece.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/world/locked_door.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/actors/player.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/item_popup.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_menu.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trash_counter.tscn" id="14"]
+[ext_resource type="Texture2D" path="res://assets/stairs_down.png" id="15"]
+[ext_resource type="Texture2D" path="res://assets/bookshelf.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/potted_plant.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/rug.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/coffee_table.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/window.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/trash_paper.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/trash_apple.png" id="22"]
+
+[node name="SecondFloor" type="Node2D"]
+y_sort_enabled = true
+
+[node name="WorldGrid" type="Node" parent="." groups=["world_grid"]]
+script = ExtResource("3")
+
+[node name="PlacedTraps" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("4")
+
+[node name="Floor" type="Sprite2D" parent="."]
+z_index = -2
+texture_repeat = 2
+centered = false
+texture = ExtResource("1")
+region_enabled = true
+region_rect = Rect2(0, 0, 320, 180)
+
+[node name="Walls" type="TileMapLayer" parent="."]
+z_index = -1
+tile_set = ExtResource("2")
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 0, 19, 0, 5, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+[node name="WindowLeftFixture" parent="." instance=ExtResource("6")]
+position = Vector2(104, 16)
+item_name = "Window"
+description = "The upstairs landing looks out over the front garden."
+texture = ExtResource("20")
+
+[node name="WindowRightFixture" parent="." instance=ExtResource("6")]
+position = Vector2(232, 16)
+item_name = "Window"
+description = "You can just see the neighbour's cat plotting something."
+texture = ExtResource("20")
+
+[node name="Bookshelf" parent="." instance=ExtResource("5")]
+cell = Vector2i(3, 1)
+item_name = "Bookshelf"
+description = "Half novels Desi loves, half manuals Roberto swears he will read."
+texture = ExtResource("16")
+
+[node name="PottedPlant" parent="." instance=ExtResource("5")]
+cell = Vector2i(16, 1)
+item_name = "Potted Plant"
+description = "Somehow still alive despite everyone forgetting to water it."
+texture = ExtResource("17")
+
+[node name="CoffeeTable" parent="." instance=ExtResource("5")]
+cell = Vector2i(13, 6)
+item_name = "Little Side Table"
+description = "Holds a coaster, a coaster, and a mug that ignored both coasters."
+texture = ExtResource("19")
+
+[node name="Rug" parent="." instance=ExtResource("5")]
+z_index = -1
+cell = Vector2i(8, 4)
+item_name = "Landing Rug"
+description = "Muffles the footsteps of anyone sneaking to the bathroom at night."
+texture = ExtResource("18")
+solid = false
+
+[node name="TrashPiece1" parent="." instance=ExtResource("7")]
+position = Vector2(200, 60)
+texture = ExtResource("21")
+piece_id = "second_floor_1"
+
+[node name="TrashPiece2" parent="." instance=ExtResource("7")]
+position = Vector2(88, 120)
+texture = ExtResource("22")
+piece_id = "second_floor_2"
+
+[node name="StairsDown" type="Sprite2D" parent="."]
+position = Vector2(168, 120)
+texture = ExtResource("15")
+
+[node name="DoorToHouse" parent="." instance=ExtResource("8")]
+position = Vector2(168, 120)
+opening = Vector2i(1, 1)
+target_scene = "res://scenes/world/house.tscn"
+target_spawn = Vector2(280, 88)
+
+[node name="OfficeDoor" parent="." instance=ExtResource("9")]
+position = Vector2(24, 88)
+message = "I can't enter in Desi's room."
+
+[node name="BathroomDoor" parent="." instance=ExtResource("9")]
+position = Vector2(168, 24)
+message = "The bathroom door won't open right now."
+
+[node name="GuestDoor" parent="." instance=ExtResource("9")]
+position = Vector2(296, 88)
+message = "The guest room is locked for now."
+
+[node name="Player" parent="." instance=ExtResource("10")]
+position = Vector2(168, 152)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 90)
+
+[node name="ItemPopup" parent="." instance=ExtResource("11")]
+
+[node name="GameMenu" parent="." instance=ExtResource("12")]
+
+[node name="DialogueBox" parent="." instance=ExtResource("13")]
+
+[node name="TrashCounter" parent="." instance=ExtResource("14")]

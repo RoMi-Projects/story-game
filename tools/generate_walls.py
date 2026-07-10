@@ -13,6 +13,7 @@ FENCE = (3, 0)
 DOOR_LEFT = (7, 0)
 DOOR_RIGHT = (8, 0)
 DOOR_SMALL = (9, 0)
+DOOR_CLOSED = (10, 0)
 
 COLS = 20      # 0..19
 TOP = 0
@@ -65,6 +66,15 @@ bedroom = border(WALL, WALL, WALL, {
     (10, TOP): WINDOW,
     (19, 9): DOOR_SMALL,
 })
+# Second floor: a walled landing whose only exit is the down-stairs (a floor
+# object, not a wall opening). Three locked rooms are shut doors baked into the
+# walls: the office on the left, the bathroom up top, the guest room on the
+# right; a window on each side of the bathroom for light.
+second_floor = border(WALL, WALL, WALL, {
+    (6, TOP): WINDOW, (10, TOP): DOOR_CLOSED, (14, TOP): WINDOW,
+    (0, 5): DOOR_CLOSED,
+    (19, 5): DOOR_CLOSED,
+})
 
 print("HOUSE cells:", len(house))
 print(literal(house))
@@ -77,3 +87,6 @@ print(literal(bedroom))
 print()
 print("ROAD cells:", len(road))
 print(literal(road))
+print()
+print("SECOND_FLOOR cells:", len(second_floor))
+print(literal(second_floor))

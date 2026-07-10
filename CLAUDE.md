@@ -235,15 +235,29 @@ last two set outside combat, by a snapped mouse trap and a passing car); `Desi._
 react to the right culprit.
 
 **Cross-scene state.** Trash pieces live in `scenes/world/house.tscn`,
-`scenes/world/garden.tscn`, `scenes/world/bedroom.tscn`, and
-`scenes/world/basement.tscn`, each with an `@export piece_id`. On `_ready` a piece frees itself if its ID is already
+`scenes/world/garden.tscn`, `scenes/world/bedroom.tscn`,
+`scenes/world/basement.tscn`, and `scenes/world/second_floor.tscn`, each with an
+`@export piece_id`. On `_ready` a piece frees itself if its ID is already
 collected in `QuestManager`, so collected trash stays gone across the door
 transition. A piece doesn't have to be a `TrashPiece` node that frees itself:
 the bedroom's `ClothesChair` (`scripts/quest/clothes_chair.gd`) stays in the
 world — and stays messy — its `piece_id` simply counts once per bag (a lost bag
-returns it via `drop_bag()`). `TRASH_TOTAL` is 21: 18 pieces scattered through the
+returns it via `drop_bag()`). `TRASH_TOTAL` is 23: 20 pieces scattered through the
 world plus `QuestManager.STAKED_PIECES` (3) won from Loris; a test asserts the world
-holds exactly the scattered 18.
+holds exactly the scattered 20.
+
+**The second floor** (`scenes/world/second_floor.tscn`): a walled landing above
+the living room. Stairs are a **floor sprite + `Door` trigger** pair (rather than
+a wall doorway): the house's `StairsUp` (`stairs_up.png`) `Door` climbs here, and
+this scene's `StairsDown` (`stairs_down.png`) `Door` returns to the house, each
+`target_spawn` set beside the other's stairs. Three rooms are locked for now —
+Desi's office (left wall), the bathroom (top wall), the guest room (right wall).
+Each is a solid `wall_door_closed` tile (atlas index 10, styled as a shut door but
+keeping wall collision — the window/portrait rule) with a `LockedDoor`
+(`scripts/world/locked_door.gd`, `scenes/world/locked_door.tscn`) on the floor in
+front: walking up shows its `message` via the `DialogueBox` instead of changing
+scene. Holds two trash pieces (`second_floor_1..2`) and a couple of new furniture
+sprites (`bookshelf.png`, `potted_plant.png`).
 
 **Loris & the Flush 4 minigame.** `Loris` (`scripts/actors/loris.gd`, `extends
 InteractiveCharacter`) stands on the road's north verge. Talking to him (anytime)
@@ -262,7 +276,7 @@ subfolders under `scripts/` and `scenes/`: `autoload/` and `core/` (scripts only
 `actors/`, `world/`, `quest/`, `combat/`, `ui/`. File names are **snake_case**
 throughout (scenes too: `house.tscn`, not `House.tscn`). `assets/` stays flat
 (generated). The main scene is `scenes/world/house.tscn`; `garden.tscn`,
-`bedroom.tscn`, `basement.tscn` and `road.tscn` are reached via `Door` nodes that set `GameState` spawn then
+`bedroom.tscn`, `basement.tscn`, `road.tscn` and `second_floor.tscn` are reached via `Door` nodes that set `GameState` spawn then
 `change_scene_to_file`. Most
 `scenes/<domain>/x.tscn` has a sibling `scripts/<domain>/x.gd`. References between
 files are explicit `res://` paths, so when moving a file, rewrite every reference

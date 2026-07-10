@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/floor_tile.png" id="1"]
 [ext_resource type="TileSet" path="res://assets/world_tileset.tres" id="2"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://assets/trash_paper.png" id="24"]
 [ext_resource type="Texture2D" path="res://assets/trash_fishbone.png" id="25"]
 [ext_resource type="Texture2D" path="res://assets/trash_apple.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/stairs_up.png" id="30"]
 
 [node name="House" type="Node2D"]
 y_sort_enabled = true
@@ -128,6 +129,16 @@ piece_id = "house_4"
 position = Vector2(150, 150)
 texture = ExtResource("26")
 piece_id = "house_5"
+
+[node name="StairsUp" type="Sprite2D" parent="."]
+position = Vector2(280, 56)
+texture = ExtResource("30")
+
+[node name="DoorToSecondFloor" parent="." instance=ExtResource("18")]
+position = Vector2(280, 56)
+opening = Vector2i(1, 1)
+target_scene = "res://scenes/world/second_floor.tscn"
+target_spawn = Vector2(168, 152)
 
 [node name="DoorToBasement" parent="." instance=ExtResource("18")]
 position = Vector2(264, 168)

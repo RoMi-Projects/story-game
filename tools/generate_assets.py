@@ -270,11 +270,32 @@ def draw_wall_door_small_tile():
     return image
 
 
+def draw_wall_door_closed_tile():
+    # A shut one-tile door baked into the wall band: the wooden leaf fills the
+    # frame (no dark opening) so it reads as a locked door. It keeps the wall's
+    # collision, matching the window/portrait rule (a wall object is a wall tile).
+    image = draw_wall_tile()
+    pixels = image.load()
+    fill_rect(pixels, 1, 0, 14, 2, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 1, 13, 1, PALETTE["wood_light"])
+    fill_rect(pixels, 0, 0, 1, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 14, 0, 15, 15, PALETTE["wood_dark"])
+    fill_rect(pixels, 2, 3, 13, 15, PALETTE["wood"])
+    _draw_rectangle_outline(pixels, 4, 4, 11, 8, PALETTE["wood_dark"])
+    fill_rect(pixels, 5, 5, 10, 7, PALETTE["wood_light"])
+    _draw_rectangle_outline(pixels, 4, 10, 11, 14, PALETTE["wood_dark"])
+    fill_rect(pixels, 5, 11, 10, 13, PALETTE["wood_light"])
+    fill_rect(pixels, 12, 8, 12, 10, PALETTE["gold"])
+    pixels[12, 10] = PALETTE["gold_dark"]
+    return image
+
+
 def draw_tileset_atlas():
     # One 16px-tiled atlas the world TileSet sources from. Tile order (atlas x):
     # 0 wall, 1 wall_window, 2 wall_portrait, 3 fence, 4 floor, 5 grass, 6 path,
     # 7 wall_door_left, 8 wall_door_right (the walkable doorway opening),
-    # 9 wall_door_small (the narrow one-tile bedroom doorway).
+    # 9 wall_door_small (the narrow one-tile bedroom doorway),
+    # 10 wall_door_closed (a solid shut door for locked rooms).
     door_left, door_right = draw_wall_door_tiles()
     tiles = [
         draw_wall_tile(),
@@ -287,6 +308,7 @@ def draw_tileset_atlas():
         door_left,
         door_right,
         draw_wall_door_small_tile(),
+        draw_wall_door_closed_tile(),
     ]
     atlas = new_image(TILE_SIZE * len(tiles), TILE_SIZE)
     for index, tile in enumerate(tiles):
@@ -792,6 +814,78 @@ def draw_nightstand():
     fill_rect(pixels, 7, 7, 8, 8, PALETTE["gold"])
     fill_rect(pixels, 1, 14, 3, 15, PALETTE["wood_dark"])
     fill_rect(pixels, 12, 14, 14, 15, PALETTE["wood_dark"])
+    return image
+
+
+def draw_stairs_up():
+    # A flight of steps climbing away from the viewer: each band is one step,
+    # lightening toward the back so the eye reads it as going up.
+    image = new_image(16, 16)
+    pixels = image.load()
+    bands = [
+        (12, 15, PALETTE["wall_grout"]),
+        (8, 11, PALETTE["wall"]),
+        (4, 7, PALETTE["wall_highlight"]),
+        (0, 3, PALETTE["counter_top"]),
+    ]
+    for top, bottom, color in bands:
+        fill_rect(pixels, 0, top, 15, bottom, color)
+        fill_rect(pixels, 0, top, 15, top, PALETTE["wall_grout"])
+    return image
+
+
+def draw_stairs_down():
+    # The same steps descending into a dark opening at the back, so it reads as
+    # going down.
+    image = new_image(16, 16)
+    pixels = image.load()
+    bands = [
+        (0, 3, PALETTE["doorway"]),
+        (4, 7, PALETTE["wall_grout"]),
+        (8, 11, PALETTE["wall"]),
+        (12, 15, PALETTE["wall_highlight"]),
+    ]
+    for top, bottom, color in bands:
+        fill_rect(pixels, 0, top, 15, bottom, color)
+        fill_rect(pixels, 0, top, 15, top, PALETTE["wall_grout"])
+    return image
+
+
+def draw_bookshelf():
+    image = new_image(16, 32)
+    pixels = image.load()
+    fill_rect(pixels, 0, 0, 15, 31, PALETTE["wood"])
+    fill_rect(pixels, 0, 0, 15, 0, PALETTE["wood_light"])
+    _draw_rectangle_outline(pixels, 0, 0, 15, 31, PALETTE["wood_dark"])
+    spine_colors = [
+        PALETTE["angry_red"], PALETTE["blanket"], PALETTE["loris_shirt"],
+        PALETTE["gold"], PALETTE["desi_dress"], PALETTE["glass"],
+    ]
+    shelves = [(2, 8), (10, 16), (18, 24), (26, 30)]
+    for shelf_index, (top, bottom) in enumerate(shelves):
+        fill_rect(pixels, 1, bottom + 1, 14, bottom + 1, PALETTE["wood_dark"])
+        column = 2
+        book = shelf_index
+        while column <= 13:
+            color = spine_colors[book % len(spine_colors)]
+            fill_rect(pixels, column, top, column + 1, bottom, color)
+            fill_rect(pixels, column, top, column, top, PALETTE["wood_light"])
+            column += 3
+            book += 1
+    return image
+
+
+def draw_potted_plant():
+    image = new_image(16, 16)
+    pixels = image.load()
+    fill_rect(pixels, 4, 11, 11, 15, PALETTE["apple"])
+    fill_rect(pixels, 3, 10, 12, 11, PALETTE["apple_dark"])
+    fill_rect(pixels, 4, 15, 11, 15, PALETTE["apple_dark"])
+    fill_rect(pixels, 7, 4, 8, 10, PALETTE["grass_dark"])
+    fill_rect(pixels, 3, 4, 7, 8, PALETTE["grass"])
+    fill_rect(pixels, 8, 3, 12, 7, PALETTE["grass"])
+    fill_rect(pixels, 4, 7, 11, 9, PALETTE["grass_dark"])
+    fill_rect(pixels, 6, 1, 9, 4, PALETTE["grass"])
     return image
 
 
@@ -1774,6 +1868,10 @@ def main():
     save(draw_bed(), "bed.png", directory)
     save(draw_wardrobe(), "wardrobe.png", directory)
     save(draw_nightstand(), "nightstand.png", directory)
+    save(draw_stairs_up(), "stairs_up.png", directory)
+    save(draw_stairs_down(), "stairs_down.png", directory)
+    save(draw_bookshelf(), "bookshelf.png", directory)
+    save(draw_potted_plant(), "potted_plant.png", directory)
     save(draw_chair_clothes(), "chair_clothes.png", directory)
     save(draw_mouse_trap(), "mouse_trap.png", directory)
     save(draw_mouse_trap_sprung(), "mouse_trap_sprung.png", directory)
